@@ -93,7 +93,7 @@ test("storyboard safely embeds spoken text and reuses diagram rendering", () => 
 	const html = storyboard(video);
 	assert.ok(!html.includes("</script><script>alert(1)</script>"));
 	assert.match(html, /&lt;\/script&gt;/);
-	assert.match(html, /\\u003c\/script>/);
+	assert.doesNotMatch(html.match(/<script>([\s\S]*?)<\/script>/)[1], /alert\(1\)/);
 	const demo = parseVideo(readFileSync(new URL("./examples/video/explainer.md", import.meta.url), "utf8"));
 	assert.equal(demo.scenes.length, 7);
 	assert.match(storyboard(demo), /<svg/);
@@ -104,17 +104,27 @@ test("scene selection updates captions and reveals flow destinations with their 
 		style: { getPropertyValue: () => String(i + 1) },
 		classList: { contains: () => i === 1 || i === 3 },
 	}));
-	const caption = {};
-	const scene = { style: {}, querySelector: () => caption, querySelectorAll: () => [{ querySelectorAll: () => steps }] };
-	const other = { style: {} };
+	const caption = { style: {}, firstChild: { data: "First" } };
+	const visual = { style: {}, getBoundingClientRect: () => ({ height: 400 }), parentElement: { clientHeight: 300 } };
+	const scene = { style: {}, querySelector: () => visual, querySelectorAll: selector => selector === ".caption" ? [caption] : [{ querySelectorAll: () => steps }] };
+	const other = { style: {} }, dataset = {};
 	const html = storyboard({ title: "Test", scenes: [{ title: "One", html: "Visual", beats: ["First", "Second", "Third"] }] });
 	const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 	runInNewContext(script, {
 		URLSearchParams,
-		location: { search: "?scene=0&beat=0" },
-		document: { querySelectorAll: () => [scene, other] },
+		location: { search: "?scene=0&beat=0&capture=1" },
+		document: { querySelectorAll: () => [scene, other], documentElement: { dataset } },
+		Range: class {
+			setStart() {}
+			setEnd() {}
+			getClientRects() {
+				return [0, 0.1, 50].map(width => ({ x: 10, y: 20, width, height: 30 }));
+			}
+		},
 	});
-	assert.equal(caption.textContent, "First");
+	assert.deepEqual(JSON.parse(dataset.boxes), [[[10, 20, 50, 30]]]);
+	assert.equal(visual.style.scale, 0.75);
+	assert.equal(caption.style.visibility, "visible");
 	assert.equal(other.style.display, "none");
 	assert.equal(steps[2].style.opacity, "");
 	assert.equal(steps[3].style.opacity, "0");
@@ -219,7 +229,8 @@ test("mistral provider posts a request, decodes audio, and keeps the API key out
 	const calls = [];
 	const run = (cmd, args) => {
 		calls.push({ cmd, args, files: Object.fromEntries(args.filter((a) => a.startsWith("@")).map((a) => [a.slice(1), readFileSync(a.slice(1), "utf8")])) });
-		return JSON.stringify({ audio_data: Buffer.from("fake audio").toString("base64") });
+		writeFileSync(args[args.indexOf("--output") + 1], JSON.stringify({ audio_data: Buffer.from("fake audio").toString("base64") }));
+		return "200";
 	};
 	const previous = process.env.MISTRAL_API_KEY;
 	process.env.MISTRAL_API_KEY = "sk-test-key";
@@ -233,6 +244,9 @@ test("mistral provider posts a request, decodes audio, and keeps the API key out
 		const request = JSON.parse(Object.values(calls[0].files).find((f) => f.startsWith("{")));
 		assert.deepEqual(request, { model: "voxtral-mini-tts-3-0", input: "Hello.", voice_id: "voice_478", response_format: "wav" });
 		assert.ok(Object.values(calls[0].files).some((f) => f.includes("sk-test-key")));
+		assert.ok(!existsSync(path.join(root, ".mistral-response.json")));
+		assert.throws(() => synthesize(() => "429", { provider: "mistral" }, "Hello.", audio), /rate limit .*429/);
+		assert.throws(() => synthesize(() => "401", { provider: "mistral" }, "Hello.", audio), /HTTP 401/);
 		delete process.env.MISTRAL_API_KEY;
 		assert.throws(() => synthesize(run, { provider: "mistral" }, "Hello.", audio), /MISTRAL_API_KEY/);
 	} finally {

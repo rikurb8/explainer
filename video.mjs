@@ -77,12 +77,19 @@ export function synthesize(run, tts, text, audioPath) {
 		writeFileSync(payload, JSON.stringify({ model: tts.model, input: text, voice_id: tts.voice, response_format: "wav" }));
 		// The key goes through a header file because trace.jsonl records command arguments.
 		writeFileSync(auth, `Authorization: Bearer ${apiKey}\n`);
+		const response = path.join(dir, ".mistral-response.json");
 		try {
-			const body = run("curl", ["-sS", "-f", "--max-time", "120", "--retry", "3", "--retry-delay", "2", "https://api.mistral.ai/v1/audio/speech", "-H", `@${auth}`, "-H", "Content-Type: application/json", "-d", `@${payload}`]);
-			const audio = Buffer.from(JSON.parse(body).audio_data ?? "", "base64");
+			// A file lets curl discard failed bodies between retries; use its Retry-After / exponential backoff.
+			const status = run("curl", ["-sS", "--max-time", "120", "--retry", "6", "--retry-max-time", "90",
+				"--output", response, "--write-out", "%{http_code}", "https://api.mistral.ai/v1/audio/speech",
+				"-H", `@${auth}`, "-H", "Content-Type: application/json", "-d", `@${payload}`]);
+			if (status === "429") throw new Error("Mistral speech rate limit (HTTP 429). Try again later or check your Mistral quota. On macOS, unset MISTRAL_API_KEY to use local speech.");
+			if (!status.startsWith("2")) throw new Error(`Mistral speech failed (HTTP ${status})`);
+			const audio = Buffer.from(JSON.parse(readFileSync(response, "utf8")).audio_data ?? "", "base64");
 			if (!audio.length) throw new Error("mistral speech response contained no audio");
 			writeFileSync(audioPath, audio);
 		} finally {
+			rmSync(response, { force: true });
 			rmSync(payload, { force: true });
 			rmSync(auth, { force: true });
 		}
@@ -96,15 +103,25 @@ export function timestamp(seconds) {
 	return `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor(ms / 60000) % 60).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
 }
 
+// shortcut: estimate word boundaries until the speech providers return alignment.
+export function wordEnds(narration, spoken) {
+	let total = 0;
+	const ends = narration.split(" ").map(word => {
+		total += 3 + word.length + (/[,:;.!?]$/.test(word) ? 4 : 0);
+		return total;
+	});
+	return ends.map(end => end / total * spoken);
+}
+
 // Motion carries rhythm: a card cuts hard, code sits still so it can be read, a slide snaps in 6% and holds.
 // shortcut: the paper colour is copied from book.css; a fade needs its real value, so update both together.
-export function motion(seconds, kind = "snap") {
+export function motion(seconds, kind = "snap", highlights = []) {
 	const frames = Math.max(1, Math.round(seconds * 30));
 	const settle = Math.min(12, frames);
 	const zoom = kind === "snap" ? `if(lt(on,${settle}),1.06-on*${(0.06 / settle).toFixed(6)},1)` : "1";
 	const fade = kind === "still" ? "" : "fade=t=in:st=0:d=0.12:color=0xfbf8f2,";
 	// Upscale before zoompan: it rounds the pan window to pixels, which visibly jitters at 1280px.
-	return `scale=2560:1440,zoompan=z='${zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1280x720:fps=30,${fade}setsar=1`;
+	return `${highlights.join("")}scale=2560:1440,zoompan=z='${zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${highlights.length ? 1 : frames}:s=1280x720:fps=30,${fade}setsar=1`;
 }
 
 export function storyboard(video) {
@@ -114,47 +131,77 @@ export function storyboard(video) {
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${encode(video.title)}</title>
 <style>${css}
 html,body{width:1280px;margin:0;background:var(--paper)}
-.scene{position:relative;width:1280px;height:720px;padding:46px 76px 128px;overflow:hidden;border-bottom:1px solid var(--rule);display:flex;flex-direction:column}
-.visual{margin:auto 0}
+.scene{position:relative;width:1280px;height:720px;padding:46px 76px 38px;overflow:hidden;border-bottom:1px solid var(--rule);display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;display:flex;align-items:center}
+.visual{width:100%;display:flow-root}
 .kicker{font-size:13px}.scene h1{font-size:52px;line-height:1.05;margin:18px 0 22px;letter-spacing:-.025em}
 .visual{font-size:27px;line-height:1.4;zoom:${video.scale}}.visual p{margin-bottom:18px}.visual pre{font-size:23px;line-height:1.5;margin:20px 0}
 .visual .fig{margin:12px 0}.visual .fig.wide{margin-left:0;margin-right:0}.visual svg{width:${fit(1120)};max-width:${fit(1120)}!important;max-height:${fit(360)}}
 .visual figcaption{font-size:16px}.replay{display:none!important}.visual ul{margin:12px 0}.visual li{margin:8px 0}
 .flash-scene{padding-bottom:96px}
 .flash-scene .kicker{position:absolute;top:46px;left:76px}.flash-scene h1{display:none}.flash-scene .flash{height:auto}
-.caption{position:absolute;bottom:38px;left:76px;right:76px;min-height:64px;padding-top:18px;border-top:1px solid var(--rule);font:23px/1.4 'Avenir Next',sans-serif;color:var(--ink)}
+/* Reserve the tallest beat so the visual stays still as captions change. */
+.captions{display:grid;flex:none;margin-top:16px}
+.caption{grid-area:1/1;min-width:0;align-self:end;min-height:74px;padding-top:18px;border-top:1px solid var(--rule);font:28px/1.25 'Avenir Next',sans-serif;color:var(--ink);overflow-wrap:anywhere}
+::highlight(spoken){background-color:#ffc24780}
 .progress{position:absolute;bottom:0;left:0;height:5px;background:var(--accent)}
 .flash{display:flex;flex-direction:column;justify-content:center;font:700 96px/0.98 'Avenir Next',sans-serif;letter-spacing:-.045em}
 .flash b:nth-child(2){color:var(--accent)}.flash b:nth-child(3){color:var(--blue)}
 </style>
-${video.scenes.map((scene, i) => `<section class="scene${scene.flash ? " flash-scene" : ""}"><div class="kicker">${encode(video.title)} · ${String(i + 1).padStart(2, "0")} / ${video.scenes.length}</div><h1>${encode(scene.title)}</h1><div class="visual">${scene.html}</div>${scene.flash ? "" : `<div class="caption">${encode(scene.beats[0])}</div>`}<div class="progress" style="width:${(i + 1) / video.scenes.length * 100}%"></div></section>`).join("\n")}
+${video.scenes.map((scene, i) => `<section class="scene${scene.flash ? " flash-scene" : ""}"><div class="kicker">${encode(video.title)} · ${String(i + 1).padStart(2, "0")} / ${video.scenes.length}</div><h1>${encode(scene.title)}</h1><div class="stage"><div class="visual">${scene.html}</div></div>${scene.flash ? "" : `<div class="captions">${scene.beats.map((line, j) => `<div class="caption"${j ? ' style="visibility:hidden"' : ""}>${encode(line)}</div>`).join("")}</div>`}<div class="progress" style="width:${(i + 1) / video.scenes.length * 100}%"></div></section>`).join("\n")}
 <script>
-const beats = ${JSON.stringify(video.scenes.map((s) => s.beats)).replace(/</g, "\\u003c")};
+const beatCounts = ${JSON.stringify(video.scenes.map(s => s.beats.length))};
 const params = new URLSearchParams(location.search);
 const scenes = [...document.querySelectorAll('.scene')];
+let caption;
 function showBeat(index, beat) {
- if (!Number.isInteger(index) || !Number.isInteger(beat) || !beats[index]?.[beat]) return;
+ if (!Number.isInteger(index) || !Number.isInteger(beat) || !scenes[index] || beat < 0 || beat >= beatCounts[index]) return;
  const scene = scenes[index];
  scenes.forEach(s => { s.style.display = s === scene ? '' : 'none'; });
- // A word card shows the words already, so it has no caption line to update.
- const caption = scene.querySelector('.caption');
- if (caption) caption.textContent = beats[index][beat];
+ const captions = scene.querySelectorAll('.caption');
+ caption = captions[beat];
+ captions.forEach(line => { line.style.visibility = line === caption ? 'visible' : 'hidden'; });
+ const visual = scene.querySelector('.visual');
+ visual.style.scale = '';
+ const height = visual.getBoundingClientRect().height;
+ const available = visual.parentElement.clientHeight;
+ if (height > available) visual.style.scale = available / height;
  // shortcut: reveal groups evenly across narration beats; add explicit cue markers when precise choreography is needed.
  scene.querySelectorAll('.anim').forEach(figure => {
   const steps = [...figure.querySelectorAll('.step')];
   const order = s => Number(s.style.getPropertyValue('--i'));
   const max = Math.max(...steps.map(order), 0);
-  let cutoff = Math.ceil(max * (beat + 1) / beats[index].length);
+  let cutoff = Math.ceil(max * (beat + 1) / beatCounts[index]);
   // Keep a flow arrow's newly revealed destination visible with the arrow.
   if (steps.some(s => order(s) === cutoff && s.classList.contains('edge')) && steps.some(s => order(s) === cutoff + 1 && !s.classList.contains('edge'))) cutoff++;
   steps.forEach(s => { s.style.opacity = order(s) > cutoff ? '0' : ''; });
  });
 }
 if (params.has('scene')) showBeat(Number(params.get('scene')), Number(params.get('beat') || 0));
+function wordRanges() {
+ if (!caption) return [];
+ const node = caption.firstChild;
+ return [...node.data.matchAll(/\\S+/g)].map(match => {
+  const range = new Range();
+  range.setStart(node, match.index);
+  range.setEnd(node, match.index + match[0].length);
+  return range;
+ });
+}
+if (params.has('capture')) {
+ const boxes = wordRanges().map(range => [...range.getClientRects()].map(r => [r.x,r.y,r.width,r.height].map(Math.round)).filter(([, , w, h]) => w > 0 && h > 0));
+ document.documentElement.dataset.boxes = JSON.stringify(boxes);
+}
 if (params.has('rehearsal')) {
  showBeat(0, 0);
  window.addEventListener('message', event => {
-  if (event.source === parent && event.data?.type === 'rehearsal:beat') showBeat(event.data.sceneIndex, event.data.beatIndex);
+  if (event.source !== parent) return;
+  if (event.data?.type === 'rehearsal:beat') showBeat(event.data.sceneIndex, event.data.beatIndex);
+  if (event.data?.type === 'rehearsal:word' && CSS.highlights) {
+   const range = wordRanges()[event.data.word];
+   if (range) CSS.highlights.set('spoken', new Highlight(range));
+   else CSS.highlights.delete('spoken');
+  }
  });
 }
 </script></html>`;
@@ -336,12 +383,18 @@ export function renderVideo(input, output) {
 				// Round to whole video frames so concatenation and subtitle timing stay aligned.
 				const seconds = Math.ceil((spoken + hold) * 30) / 30;
 				const url = pathToFileURL(html);
-				url.search = new URLSearchParams({ scene: String(sceneIndex), beat: String(beatIndex) }).toString();
-				run(chrome, ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${path.join(work, "chrome")}`, "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1280,720", "--virtual-time-budget=500", `--screenshot=${png}`, url.href]);
+				url.search = new URLSearchParams({ scene: String(sceneIndex), beat: String(beatIndex), capture: "1" }).toString();
+				const dom = run(chrome, ["--headless", "--dump-dom", "--disable-gpu", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${path.join(work, "chrome")}`, "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1280,720", "--virtual-time-budget=500", `--screenshot=${png}`, url.href]);
 				if (!existsSync(png)) throw new Error("Chrome did not produce a frame");
-				// zoompan generates the beat's frames itself, so the still is a one-frame input rather than a looped one.
+				// Draw before zoompan so the highlight stays attached during the opening snap.
+				const boxes = JSON.parse(dom.match(/data-boxes="([\d,\[\]-]+)"/)?.[1] ?? "null");
+				const ends = wordEnds(narration, spoken);
+				if (!boxes || (!scene.flash && boxes.length !== ends.length)) throw new Error("Could not measure caption words");
+				const highlights = boxes.flatMap((rects, i) => rects.map(([x, y, w, h]) =>
+					`drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=0xffbf22@0.35:t=fill:enable='gte(t,${ends[i - 1] ?? 0})*lt(t,${ends[i]})',`));
+				const loop = highlights.length ? ["-loop", "1", "-framerate", "30"] : [];
 				const speed = tts.speed === 1 ? "" : `atempo=${tts.speed},`;
-				run("ffmpeg", ["-v", "error", "-nostdin", "-y", "-i", png, "-i", audio, "-vf", motion(seconds, scene.kind), "-af", `${speed}apad`, "-t", String(seconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", clip]);
+				run("ffmpeg", ["-v", "error", "-nostdin", "-y", ...loop, "-i", png, "-i", audio, "-vf", motion(seconds, scene.kind, highlights), "-af", `${speed}apad`, "-t", String(seconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", clip]);
 				captions.push(`${timestamp(elapsed)} --> ${timestamp(elapsed + seconds)}\n${narration.replace(/&/g, "&amp;").replace(/</g, "&lt;")}\n`);
 				elapsed += seconds;
 				Object.assign(beat, { status: "completed", audioSeconds: duration, durationSeconds: seconds, endSeconds: elapsed });

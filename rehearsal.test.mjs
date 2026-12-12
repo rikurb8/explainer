@@ -24,7 +24,10 @@ function fakeSpeech(t) {
 	const calls = [];
 	const run = (cmd, args) => {
 		calls.push({ cmd, args });
-		if (cmd === "curl") return JSON.stringify({ audio_data: Buffer.from("speech").toString("base64") });
+		if (cmd === "curl") {
+			writeFileSync(args[args.indexOf("--output") + 1], JSON.stringify({ audio_data: Buffer.from("speech").toString("base64") }));
+			return "200";
+		}
 		if (cmd === "ffprobe") return "2.1\n";
 		if (cmd === "ffmpeg") writeFileSync(args.at(-1), "processed wav");
 		return "";
@@ -55,6 +58,8 @@ test("rehearsal caches speech independently of visuals, speed and holds", t => {
 	assert.equal(calls.filter(c => c.cmd === "curl").length, 0);
 	assert.equal(calls.filter(c => c.cmd === "ffmpeg").length, 3);
 	assert.ok(faster.durationSeconds < first.durationSeconds);
+	assert.equal(faster.beats[0].wordEnds.length, 2);
+	assert.equal(faster.beats[0].wordEnds.at(-1), faster.beats[0].audioSeconds / 1.5);
 	calls.length = 0;
 	prepareRehearsal(cloud.replace("hold=1.2", "hold=2"), dir, run);
 	assert.deepEqual(calls.map(c => c.cmd), ["ffmpeg"]);
@@ -99,9 +104,10 @@ test("failed audio processing is not reused, and invalid input spends nothing", 
 
 test("interactive storyboard can navigate backwards and ignores untrusted messages", () => {
 	const steps = Array.from({ length: 4 }, (_, i) => ({ style: { getPropertyValue: () => String(i + 1) }, classList: { contains: () => false } }));
-	const caption = {};
-	const scene = { style: {}, querySelector: () => caption, querySelectorAll: () => [{ querySelectorAll: () => steps }] };
-	const other = { style: {}, querySelector: () => null, querySelectorAll: () => [] };
+	const captions = [{ style: {} }, { style: {} }];
+	const visual = { style: {}, getBoundingClientRect: () => ({ height: 100 }), parentElement: { clientHeight: 100 } };
+	const scene = { style: {}, querySelector: () => visual, querySelectorAll: selector => selector === ".caption" ? captions : [{ querySelectorAll: () => steps }] };
+	const other = { style: {}, querySelector: () => visual, querySelectorAll: () => [] };
 	const parent = {};
 	let message;
 	const script = storyboard(parseVideo(source)).match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -110,12 +116,13 @@ test("interactive storyboard can navigate backwards and ignores untrusted messag
 		window: { addEventListener: (_, handler) => { message = handler; } },
 		document: { querySelectorAll: () => [scene, other] },
 	});
-	assert.equal(caption.textContent, "Hello there.");
+	assert.equal(captions[0].style.visibility, "visible");
 	assert.equal(steps[3].style.opacity, "0");
 	message({ source: {}, data: { type: "rehearsal:beat", sceneIndex: 0, beatIndex: 1 } });
-	assert.equal(caption.textContent, "Hello there.");
+	assert.equal(captions[0].style.visibility, "visible");
 	message({ source: parent, data: { type: "rehearsal:beat", sceneIndex: 0, beatIndex: 1 } });
-	assert.equal(caption.textContent, "Second beat.");
+	assert.equal(captions[0].style.visibility, "hidden");
+	assert.equal(captions[1].style.visibility, "visible");
 	assert.equal(steps[3].style.opacity, "");
 	message({ source: parent, data: { type: "rehearsal:beat", sceneIndex: 1, beatIndex: 0 } });
 	assert.equal(scene.style.display, "none");
@@ -123,7 +130,7 @@ test("interactive storyboard can navigate backwards and ignores untrusted messag
 	message({ source: parent, data: { type: "rehearsal:beat", sceneIndex: 0, beatIndex: 0 } });
 	assert.equal(steps[3].style.opacity, "0");
 	message({ source: parent, data: { type: "rehearsal:beat", sceneIndex: -1, beatIndex: 0 } });
-	assert.equal(caption.textContent, "Hello there.");
+	assert.equal(captions[0].style.visibility, "visible");
 });
 
 let localSpeech = process.platform === "darwin";
@@ -185,7 +192,7 @@ test("local preview serves seekable speech, watches atomic saves and retains goo
 });
 
 function playerHarness(t) {
-	const elements = new Map(), messages = [], timers = [];
+	const elements = new Map(), messages = [], timers = [], frames = new Set();
 	const element = (id = "") => {
 		const node = {
 			id, className: "", textContent: "", value: 0, checked: false, hidden: false, disabled: false,
@@ -221,6 +228,9 @@ function playerHarness(t) {
 		},
 		fetch: async () => ({ ok: true, json: async () => state }),
 		setTimeout: (fn, ms) => { timers.push(fn); return timers.length; },
+		CSS: {},
+		requestAnimationFrame() { const id = Symbol(); frames.add(id); return id; },
+		cancelAnimationFrame(id) { frames.delete(id); },
 		ResizeObserver: class { observe() {} },
 		console: { log() {}, warn() {}, error() {} },
 	};
@@ -234,14 +244,14 @@ function playerHarness(t) {
 	};
 	const beat = (index, sceneIndex, narration, startSeconds) => ({
 		sceneIndex, beatIndex: index, title: sceneIndex ? "Last" : "First", narration, kind: "snap", hold: 0.35,
-		audio: `a${index}.wav`, audioSeconds: 2, durationSeconds: 2, startSeconds, warnings: [],
+		wordEnds: [1.65], audio: `a${index}.wav`, audioSeconds: 2, durationSeconds: 2, startSeconds, warnings: [],
 	});
 	const preview = (revision, offset = 0) => ({
 		revision, title: "Demo", durationSeconds: 8, html: "",
 		beats: [beat(0, 0, "One.", 0 + offset), beat(1, 0, "Two.", 2 + offset), beat(2, 1, "Three.", 4 + offset)],
 	});
 	return {
-		get, audio, messages,
+		get, audio, messages, frames,
 		publish(next) { state = next; return flush(); },
 		preview,
 		key(key) { for (const fn of get("#document").listeners.keydown ?? []) fn({ key, target: {}, preventDefault() {} }); },
@@ -252,6 +262,30 @@ function playerHarness(t) {
 		},
 	};
 }
+
+test("switching beats without a pause event keeps one animation loop", async t => {
+	const ui = playerHarness(t);
+	await ui.ready();
+	ui.get("play").click();
+	ui.audio.pause = () => { ui.audio.paused = true; };
+	ui.get("next").click();
+	assert.equal(ui.frames.size, 1);
+	ui.audio.emit("pause");
+	assert.equal(ui.frames.size, 0);
+});
+
+test("karaoke follows the audio clock through holds and backward seeks", async t => {
+	const ui = playerHarness(t);
+	const preview = ui.preview("r1");
+	Object.assign(preview.beats[0], { narration: "One two.", wordEnds: [0.7, 1.65] });
+	await ui.publish({ preview, preparing: false, error: null });
+	ui.get("visual").onload();
+	for (const [seconds, word] of [[0, 0], [0.7, 1], [1.7, -1], [0.2, 0]]) {
+		ui.audio.currentTime = seconds;
+		ui.audio.emit("timeupdate");
+		assert.equal(ui.messages.at(-1).word, word);
+	}
+});
 
 test("player installs a revision, navigates, plays, seeks and loops a scene", async t => {
 	const ui = playerHarness(t);
@@ -264,7 +298,7 @@ test("player installs a revision, navigates, plays, seeks and loops a scene", as
 	assert.equal(ui.get("summary").textContent, "3 beats · 0:08");
 	assert.equal(ui.audio.src, "audio/a0.wav");
 	assert.equal(ui.get("narration").textContent, "One.");
-	assert.deepEqual(JSON.parse(JSON.stringify(ui.messages.at(-1))), { type: "rehearsal:beat", sceneIndex: 0, beatIndex: 0 });
+	assert.deepEqual(JSON.parse(JSON.stringify(ui.messages.at(-2))), { type: "rehearsal:beat", sceneIndex: 0, beatIndex: 0 });
 	assert.equal(ui.get("beats").children.length, 3);
 	assert.equal(ui.get("beats").children[0].children[0].attrs["aria-current"], "true");
 
