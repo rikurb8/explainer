@@ -4,6 +4,8 @@ A [pi](https://github.com/earendil-works/pi) skill that turns Markdown into book
 
 - **Books**: long-form explainers (design docs, API guides, investigations) with a fixed book layout, typography,
   animated sequence and flow diagrams, steppers and notes.
+- **One-pagers**: a feature or architecture brief, a poster, or a printable cheat sheet on one fixed page, checked
+  in headless Chrome to fit and exported as HTML, PNG and PDF.
 - **Walkthroughs**: an interactive tutor in one HTML page. An agent (pi-durable and pi-ai, running in the browser)
   teaches a topic one concept at a time from bundled sources, draws figures on the fly, asks check questions and
   tracks progress. The reader signs in with an API key (or OAuth where the provider allows it) and chats.
@@ -44,12 +46,15 @@ No deployment is configured. The source guide is [`docs/src/content/docs/getting
 
 ```sh
 node build.mjs book.md -o index.html                 # a book
+node build.mjs brief.md                              # a one-pager (kind: onepager): brief.html, .png, .pdf
 cd <repo> && node <skill>/build.mjs walkthrough.md -o walkthrough.html   # a walkthrough (front matter kind: walkthrough)
 ```
 
 [`SKILL.md`](SKILL.md) documents the format; [`template.md`](template.md) shows every book feature.
 [`examples/durable/`](examples/durable) has a sample book and a sample walkthrough (with their built HTML) on how
 pi-durable survives a crash: the reference for prose style and structure.
+`examples/durable/` also has the same material as a brief, a poster and a cheat sheet (`brief.md`, `poster.md`,
+`cheatsheet.md`).
 [`examples/picture-book/`](examples/picture-book) shows an illustrated book and narrated reel sharing the same SVG sources.
 
 ## Narrated video prototype

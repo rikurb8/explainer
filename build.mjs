@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Build a book-style explainer, or a walkthrough page (front matter `kind: walkthrough`), from Markdown.
-// Usage: node build.mjs book.md [-o out.html]
+// Build a book-style explainer, a walkthrough page (front matter `kind: walkthrough`) or a one-pager
+// (`kind: onepager`) from Markdown.
+// Usage: node build.mjs book.md [-o out.html] [--no-check]
 // See SKILL.md for the format (front matter, chapters, directives, diagrams, escape hatches).
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { activate, Book, encode, frontMatter, md, mdInline, ROMAN, sections, slug } from "./lib/render.mjs";
+import { buildOnepager, checkOnepager } from "./lib/onepager.mjs";
 import { buildWalkthrough } from "./lib/walkthrough.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -76,14 +78,26 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 	const args = process.argv.slice(2);
 	const input = args.find((a) => !a.startsWith("-") && args[args.indexOf(a) - 1] !== "-o");
 	if (!input) {
-		console.error("usage: node build.mjs book.md [-o out.html]");
+		console.error("usage: node build.mjs book.md [-o out.html] [--no-check]");
 		process.exit(1);
 	}
 	const o = args.indexOf("-o");
 	const output = o >= 0 ? args[o + 1] : input.replace(/\.md$/, "") + ".html";
 	try {
 		const source = readFileSync(input, "utf8");
-		if (frontMatter(source).meta.kind === "walkthrough") {
+		const kind = frontMatter(source).meta.kind;
+		if (kind === "onepager") {
+			const { html, warnings, size, style, words } = buildOnepager(source, CSS + readFileSync(path.join(HERE, "onepager.css"), "utf8"));
+			writeFileSync(output, html);
+			console.log(`wrote ${output}: ${style}, ${size.w}×${size.h} ${size.unit}, ${words} words`);
+			for (const w of warnings) console.warn(`warning: ${w}`);
+			if (!args.includes("--no-check")) {
+				const fit = checkOnepager(html, size, output);
+				console.log(`wrote ${fit.png} and ${fit.pdf}; panels fill ${fit.fill}% of the page`);
+				if (fit.over.length) throw new Error(`does not fit the page: ${fit.over.map((t) => `"${t}"`).join(", ")}. Cut words, or move a panel.`);
+				if (fit.fill < 70) console.warn(`warning: panels fill only ${fit.fill}% of the page; add a panel or pick a smaller size`);
+			}
+		} else if (kind === "walkthrough") {
 			const runtimePath = path.join(HERE, "walkthrough/dist/runtime.js");
 			const css = CSS + readFileSync(path.join(HERE, "walkthrough/walkthrough.css"), "utf8");
 			const { html, stats } = buildWalkthrough(source, { cwd: process.cwd(), css, runtime: readFileSync(runtimePath, "utf8") });

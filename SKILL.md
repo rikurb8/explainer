@@ -1,6 +1,6 @@
 ---
 name: explainer
-description: Write explainers (design docs, API guides, system walkthroughs, investigations, call summaries, "how does X work" write-ups) as a book-style HTML page built from Markdown, with a fixed layout, typography, prose style, diagrams and animations; or an interactive walkthrough, a single HTML page in which an embedded agent tutors the reader one concept at a time; or a fast-paced narrated video from a Markdown storyboard. Use whenever the user asks for an explainer, design book, guide, long-form explanation document, walkthrough, tutorial, or a video/demo script; or asks to review code, critique a video, or iterate on an explainer render.
+description: Write explainers (design docs, API guides, system walkthroughs, investigations, call summaries, "how does X work" write-ups) as a book-style HTML page built from Markdown, with a fixed layout, typography, prose style, diagrams and animations; or a one-pager (a feature or architecture brief, a poster or infographic, a printable cheat sheet) checked to fit one page and exported as HTML, PNG and PDF; or an interactive walkthrough, a single HTML page in which an embedded agent tutors the reader one concept at a time; or a fast-paced narrated video from a Markdown storyboard. Use whenever the user asks for an explainer, design book, guide, long-form explanation document, one-pager, brief, poster, infographic, cheat sheet, walkthrough, tutorial, or a video/demo script; or asks to review code, critique a video, or iterate on an explainer render.
 ---
 
 # Explainer
@@ -12,14 +12,15 @@ Files in this skill directory (resolve paths against it):
 - `build.mjs`: `node <skill>/build.mjs book.md [-o index.html]`. Default output: `book.html` next to the input.
 - `examples/durable/`: samples of the expected prose style, structure and figures, written from pi-durable's public
   README (`pi-durable-README.md`): `book.md` (built: `index.html`) and `walkthrough.md` (built: `walkthrough.html`).
-  Read `book.md` before writing a book and `walkthrough.md` before writing a walkthrough.
+  Read `book.md` before writing a book and `walkthrough.md` before writing a walkthrough. `brief.md`, `poster.md` and
+  `cheatsheet.md` are the same material as one-pagers (built: `.html`, `.png`, `.pdf`); read the one in the style you write.
 - `examples/picture-book/`: a picture book and its narrated reel from one set of sources, one hand-drawn SVG per
   spread and a working panel page. Read it when pages are pictures rather than prose; `make.mjs` inlines the figures.
 - `template.md`: a complete example using every feature (syntax reference).
 - `loop.mjs`: the controlled render → review → revise loop for videos (see Review).
 - `video.mjs`: the narrated-video CLI (`node <skill>/video.mjs storyboard.md --check` or `-o <dir>`). Scripts:
   `examples/video/fireship.md` (fast style) and `examples/video/explainer.md` (relaxed).
-- `book.css`: the design. Do not edit per book.
+- `book.css`: the design. Do not edit per book. `onepager.css` adds the one-pager canvas and styles on top of it.
 - `lib/diagrams.mjs`, `lib/highlight.mjs`: diagram DSLs and code highlighting (used by the build).
 - `walkthrough/`: the prebuilt runtime of walkthrough pages (`dist/runtime.js`) and its sources. See "Walkthroughs" below.
 
@@ -166,6 +167,60 @@ For code review, video/storyboard critique, or a requested create → review →
 Video feedback covers clarity, entertainment, pacing, and audiovisual execution, with timestamped changes for the
 next revision. Review-only requests leave the subject unchanged; revision loops run only for the requested passes. For a video
 loop, run `node <skill>/loop.mjs storyboard.md -o runs/loop-<stamp> --passes N [--pause]` (details in review.md).
+
+## One-pagers
+
+A one-pager is one fixed page that can be taken in at a glance. Set `kind: onepager` and a `style`; build it like a
+book. The same directives work (`flow`, `sequence`, `figure`, `findings`, `stats`, `note`, `raw`); figures are not
+numbered, nothing animates, and there is no table of contents.
+
+```markdown
+---
+title: pi-durable in one page
+kind: onepager
+style: brief
+size: a4
+cover: Commit first, / then run
+kicker: A brief · pi-durable 1.3.0 · 2026-10-21
+subtitle: One sentence on what changes for the reader
+stats:
+  - 100 ms | most streamed output a crash loses
+colophon: Sources, version, date. Required in spirit: a one-pager travels without its context.
+---
+
+# The problem {span="2"}
+One short paragraph.
+
+# One answered input {.hero}
+:::flow
+row
+box app "App"
+box harness "Harness"
+arrow app -> harness "submit"
+:::
+```
+
+Optional `size`: `a4`, `a3`, `letter` (each accepts `-landscape`), or pixels such as `1080x1350`.
+Each `# ` heading is one panel. `{span="2"}` widens a panel to two grid columns; `{.hero}` gives it the full width.
+
+| Style | For | Default size | Grid | Budget (warning) |
+|---|---|---|---|---|
+| `brief` | a feature or architecture at a glance | A4 | 2 columns | 450 words, 110 per panel |
+| `poster` | one idea, read from a distance or shared as an image | A3 | 3 columns | 150 words, 45 per panel |
+| `cheatsheet` | dense printable reference | A4 landscape | 4 flowing columns | none; it must fit |
+
+- **brief**: the top half tells the story alone: title, subtitle, stats, a `span="2"` problem paragraph, then one
+  `.hero` flow or sequence (at most about 6 boxes). The bottom half is detail in 2–4 panels: what survives, what
+  changes, one code sample, limits. If a book exists, start from its findings and stats.
+- **poster**: one claim as the title, 3 big stats, one or two `.hero` figures, then three one-sentence takeaways. No
+  code, no tables, no paragraphs over two sentences.
+- **cheatsheet**: panels by task ("Install", "Define a tool", "Gotchas"), not by module. Short code fences, small
+  tables, one-line notes. Wrap code lines at about 50 characters; a panel never splits across columns.
+
+The build lays the page out in headless Chrome (`CHROME_PATH` if not in the default macOS location), writes
+`name.png` (2×) and `name.pdf` (exact page size) next to the HTML, and **fails on overflow or a panel split across columns**. Fix by cutting words, shortening code, or moving a panel, never by shrinking the type. It warns when panels
+fill under 70% of the page and when a style's word budget is exceeded. Always look at the PNG: the check catches
+overflow, not awkward wrapping or a lopsided grid. Chrome is required unless you use `--no-check` for HTML only.
 
 ## Video scripts
 

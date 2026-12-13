@@ -10,7 +10,7 @@ export default defineConfig({
     customCss: ["./src/styles/custom.css"],
     sidebar: [
       { label: "Start here", items: ["index", "getting-started", "playground"] },
-      { label: "Make something", items: ["books", "walkthroughs", "videos", "review-loop"] },
+      { label: "Make something", items: ["books", "onepagers", "walkthroughs", "videos", "review-loop"] },
       { label: "Maintain", items: ["editing-docs"] },
     ],
   })],
