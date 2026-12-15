@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>The event loop</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+__CSS__
+</style>
+</head>
+<body style="margin:0">
+<main id="film" class="film eventloop" data-composition-id="eventloop" data-start="0" data-duration="__DURATION__" data-width="1920" data-height="1080" data-fps="30">
+<div class="kicker">JavaScript</div>
+<h1 class="title">What order does this print in?</h1>
+<div id="code" class="code mono"><div id="glow" class="glow hide"></div></div>
+<div id="console" class="console mono"><small>Console</small><div id="guess" class="guess">????</div></div>
+<div id="lane-stack" class="lane"><small>Call stack</small></div>
+<div id="lane-micro" class="lane"><small>Microtask queue</small><i>runs first</i></div>
+<div id="lane-task" class="lane"><small>Task queue</small><i>one per turn</i></div>
+<div id="chips" data-layout-allow-overlap></div>
+<div id="rule" class="rule hide">stack empty → all microtasks → one task</div>
+__MEDIA__
+<div id="progress" class="progress"></div>
+</main>
+<script>
+__PRELUDE__
+const m = film.model, ease = 'power2.inOut', $ = (id) => document.getElementById(id);
+const add = (parent, className, html, style = '') => {
+  const node = parent.appendChild(document.createElement('div'));
+  node.className = className; node.innerHTML = html; node.style.cssText = style;
+  return node;
+};
+for (const lane in m.lanes) $('lane-' + lane).style.top = m.lanes[lane] + 'px';
+m.lines.forEach((html, line) => add($('code'), 'line', html, `top:${m.lineTops[line] - 250}px`));
+const chips = m.chips.map((chip) => {
+  const node = add($('chips'), 'chip mono hide', chip.text, `border-color:${chip.color};color:${chip.color}`);
+  gsap.set(node, { x: chip.code.x, y: chip.code.y });
+  return node;
+});
+const outs = m.output.map((out) => add($('console'), 'out hide', out.text, `left:${out.x - 120}px;color:${out.color}`));
+tl.to('#guess', { opacity: 0, duration: .2 }, at(1, 0));
+
+// One beat per event, in the order the model's event loop produced them.
+let printed = 0;
+m.events.forEach((event, n) => {
+  const i = n + 1, chip = chips[event.line], spot = m.chips[event.line];
+  const land = (letter) => {
+    const out = outs[printed++], when = said(i, letter);
+    tl.fromTo(out, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(2)' }, when);
+    return when;
+  };
+  if (event.kind !== 'run') {
+    gsap.set('#glow', { y: m.lineTops[event.line] - 252 });
+    tl.set('#glow', { y: m.lineTops[event.line] - 252 }, at(i, 0));
+    show('#glow', at(i, 0), at(i, .9), .15);
+  }
+  if (event.kind === 'log') {
+    // A plain statement: onto the stack, print, off again.
+    tl.to(chip, { opacity: 1, duration: .15 }, at(i, .05));
+    tl.to(chip, { x: spot.stack.x, y: spot.stack.y, duration: span(i, .3), ease }, at(i, .08));
+    tl.to(chip, { opacity: 0, duration: .2 }, Math.max(land(event.out) + .15, at(i, .45)));
+  } else if (event.kind === 'enqueue') {
+    tl.to(chip, { opacity: 1, duration: .15 }, at(i, .25));
+    tl.to(chip, { x: spot.wait.x, y: spot.wait.y, duration: span(i, .4), ease }, at(i, .3));
+  } else {
+    tl.to(chip, { x: spot.stack.x, y: spot.stack.y, duration: span(i, .3), ease }, at(i, .35));
+    tl.to(chip, { opacity: 0, duration: .2 }, land(event.out) + .15);
+  }
+});
+const drain = m.events.findIndex((e) => e.kind === 'run') + 1;
+show('#rule', at(drain, 0));
+// The answer: every letter pulses as it is read out.
+const last = film.beats.length - 1;
+outs.forEach((out, n) => {
+  const when = film.beats[last].start + film.beats[last].wordStarts[n];
+  tl.to(out, { scale: 1.25, duration: .12 }, when);
+  tl.to(out, { scale: 1, duration: .2 }, when + .12);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "hashing": {
+    "hyperframes": {
+      "renderSeconds": 26.9,
+      "megabytes": 4.3
+    },
+    "remotion": {
+      "renderSeconds": 26.2,
+      "megabytes": 3.4
+    }
+  },
+  "eventloop": {
+    "hyperframes": {
+      "renderSeconds": 22.1,
+      "megabytes": 1.8
+    },
+    "remotion": {
+      "renderSeconds": 22.2,
+      "megabytes": 2
+    }
+  }
+}

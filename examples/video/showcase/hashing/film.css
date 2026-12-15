@@ -1,0 +1,26 @@
+.hashing svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.hashing .formula{position:absolute;right:120px;top:128px;font-size:40px;color:var(--muted)}
+.hashing .formula b{color:var(--ink);font-weight:700}
+.hashing .swap{position:relative;display:inline-block}
+.hashing .swap span + span{position:absolute;left:0;top:0}
+.hashing .bucket{fill:var(--panel);stroke:var(--rule);stroke-width:2}
+.hashing .bucketLabel{font-size:28px;font-weight:700}
+.hashing .ring{fill:none;stroke:var(--rule);stroke-width:3}
+.hashing .marker{stroke-width:7;stroke-linecap:round}
+.hashing .arc{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.hashing .arcLabel{font-size:28px;fill:var(--ink)}
+.hashing .legend{position:absolute;left:120px;top:400px;font-size:28px;line-height:52px}
+.hashing .legend i{display:inline-block;width:18px;height:18px;border-radius:9px;margin-right:16px}
+.hashing .legend small{display:block;font-size:28px;color:var(--muted);font-family:Inter,sans-serif}
+.hashing .counter{position:absolute;font-size:34px;color:var(--muted);white-space:nowrap}
+.hashing .counter b{font-size:96px;font-weight:700;margin-right:20px}
+.hashing .mod{left:0;right:0;top:680px;text-align:center}
+.hashing .mod b,.hashing .bars .modRow b{color:var(--red)}
+.hashing .ringCount{left:1380px;top:480px}
+.hashing .ringCount b{display:block;color:var(--green)}
+.hashing .bars{position:absolute;left:260px;top:360px;width:1400px}
+.hashing .bars .row{position:relative;height:190px}
+.hashing .bars .name{font-size:34px;color:var(--muted)}
+.hashing .bars .bar{position:absolute;left:0;top:64px;height:72px;border-radius:10px;transform-origin:left}
+.hashing .bars b{position:absolute;top:44px;font-size:96px;font-weight:700;line-height:1.1}
+.hashing .bars .ringRow b{color:var(--green)}
