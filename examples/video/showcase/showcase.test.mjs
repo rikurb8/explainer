@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { compose, timing } from './build.mjs';
 import { model as eventloop, run } from './eventloop/model.mjs';
 import { model as hashing } from './hashing/model.mjs';
+import { model as slant } from './slant/model.mjs';
 import { chain, cues, mixPoint } from './timing.mjs';
 
 const storyboard = (id) => readFileSync(new URL(`./${id}/storyboard.md`, import.meta.url), 'utf8');
@@ -40,8 +41,15 @@ test('a chain of steps gives the same value however the film is seeked', () => {
   assert.deepEqual(chain(1.5, { x: 0, y: 0 }, [[1, 1, { x: 10, y: 20 }, (p) => p]], mixPoint), { x: 5, y: 10 });
 });
 
-test('both scenes compose from measured timing with local media and escaped captions', () => {
-  for (const [id, model] of [['hashing', hashing()], ['eventloop', eventloop()]]) {
+test('Slant sizes the simulated breakout from the narrated entry, stop and risk', () => {
+  const m = slant();
+  assert.deepEqual([m.entry, m.relative, m.stop, m.risk, m.shares], [51, 3, 49, 50, 25]);
+  assert.equal((m.entry - m.stop) * m.shares, m.risk);
+  assert.match(storyboard('slant'), /twenty-five shares/);
+});
+
+test('all scenes compose from measured timing with local media and escaped captions', () => {
+  for (const [id, model] of [['slant', slant()], ['hashing', hashing()], ['eventloop', eventloop()]]) {
     const film = timing(id, preview(model.beats), model);
     assert.equal(film.duration, model.beats * 4);
     assert.deepEqual(film.beats[1].wordStarts, [0, 1, 2, 3]);

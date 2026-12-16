@@ -1,8 +1,9 @@
 // Renders each film in both tools, stacks them side by side into media/, and records how long each render took.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { films } from './build.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const bin = (name) => path.join(HERE, 'node_modules/.bin', name);
@@ -12,12 +13,13 @@ const WORKERS = '2';
 
 for (const dir of ['videos', 'media']) mkdirSync(path.join(HERE, dir), { recursive: true });
 const results = {};
-for (const film of ['hashing', 'eventloop']) {
+for (const film of films) {
   const out = (tool) => `videos/${film}-${tool}.mp4`;
   const seconds = {
     hyperframes: timed(bin('hyperframes'), ['render', `build/${film}`, '--output', out('hyperframes'), '--workers', WORKERS, '--quiet']),
     remotion: timed(bin('remotion'), ['render', 'root.jsx', film, out('remotion'), '--public-dir', 'build', '--props', 'build/data.json', '--concurrency', WORKERS, '--log', 'error']),
   };
+  if (film === 'slant') copyFileSync(path.join(HERE, out('hyperframes')), path.join(HERE, 'media/slant-launch.mp4'));
   // HyperFrames left, Remotion right, at half size each so the pair fits one 1080p-wide frame.
   run('ffmpeg', ['-y', '-v', 'error', '-i', out('hyperframes'), '-i', out('remotion'),
     '-filter_complex', '[0:v]scale=960:540[l];[1:v]scale=960:540[r];[l][r]hstack[v]', '-map', '[v]', '-map', '0:a', '-shortest', `media/${film}.mp4`]);

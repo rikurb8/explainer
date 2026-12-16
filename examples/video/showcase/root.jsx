@@ -1,10 +1,12 @@
 import React from 'react';
 import { Composition, continueRender, delayRender, registerRoot, staticFile } from 'remotion';
 import './base.css';
+import './slant/film.css';
 import './hashing/film.css';
 import './eventloop/film.css';
 import { fonts } from './fonts.mjs';
 import { FPS } from './shared.jsx';
+import { Slant } from './slant/Film.jsx';
 import { Hashing } from './hashing/Film.jsx';
 import { EventLoop } from './eventloop/Film.jsx';
 
@@ -16,7 +18,11 @@ Promise.all(fonts.map(({ family, weight, file }) => {
   return face.load();
 })).then(() => continueRender(ready));
 
-const films = { hashing: (props) => <Hashing film={props.hashing} />, eventloop: (props) => <EventLoop film={props.eventloop} /> };
+const films = {
+  slant: (props) => <Slant film={props.slant} />,
+  hashing: (props) => <Hashing film={props.hashing} />,
+  eventloop: (props) => <EventLoop film={props.eventloop} />,
+};
 
 registerRoot(() => Object.entries(films).map(([id, component]) => (
   <Composition

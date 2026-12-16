@@ -5,10 +5,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prepareRehearsal } from '../../../lib/rehearsal.mjs';
 import { encode } from '../../../lib/render.mjs';
 import { fonts } from './fonts.mjs';
+import { score } from './slant/score.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (...parts) => readFileSync(path.join(HERE, ...parts), 'utf8');
-export const films = ['hashing', 'eventloop'];
+export const films = ['slant', 'hashing', 'eventloop'];
 
 // What both renderers read: beat windows in seconds, with the hold split off so motion ends before the pause.
 export function timing(id, preview, model) {
@@ -46,6 +47,7 @@ export async function build() {
     const { model } = await import(`./${id}/model.mjs`);
     const preview = prepareRehearsal(read(id, 'storyboard.md'), assets, undefined, (p) => console.log(`${id}: speech ${p.completed}/${p.total}`));
     data[id] = timing(id, preview, model());
+    if (id === 'slant') score(data[id], path.join(assets, 'score.wav'));
     copyFileSync(path.join(HERE, 'node_modules/gsap/dist/gsap.min.js'), path.join(assets, 'gsap.min.js'));
     for (const f of fonts) for (const to of [assets, path.join(HERE, 'build/fonts')]) copyFileSync(path.join(HERE, 'node_modules/@fontsource', f.slug, 'files', `${f.slug}-latin-${f.weight}-normal.woff2`), path.join(to, f.file));
     writeFileSync(path.join(HERE, 'build', id, 'index.html'), compose(data[id]));

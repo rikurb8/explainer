@@ -6,8 +6,9 @@
     "build": "node build.mjs",
     "test": "node --test",
     "render": "node render.mjs",
-    "lint": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes lint build/hashing && HYPERFRAMES_NO_TELEMETRY=1 hyperframes lint build/eventloop",
-    "check": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes check build/hashing && HYPERFRAMES_NO_TELEMETRY=1 hyperframes check build/eventloop",
+    "lint": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes lint build/slant && HYPERFRAMES_NO_TELEMETRY=1 hyperframes lint build/hashing && HYPERFRAMES_NO_TELEMETRY=1 hyperframes lint build/eventloop",
+    "check": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes check build/slant && HYPERFRAMES_NO_TELEMETRY=1 hyperframes check build/hashing && HYPERFRAMES_NO_TELEMETRY=1 hyperframes check build/eventloop",
+    "preview:slant": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes preview build/slant",
     "preview:hashing": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes preview build/hashing",
     "preview:eventloop": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes preview build/eventloop",
     "studio": "remotion studio root.jsx --public-dir build --props build/data.json"
