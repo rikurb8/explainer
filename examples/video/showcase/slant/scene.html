@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Introducing Slant</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+__CSS__
+</style>
+</head>
+<body style="margin:0">
+<main id="film" class="film slant" data-composition-id="slant" data-start="0" data-duration="__DURATION__" data-width="1920" data-height="1080" data-fps="30">
+<div class="silk"></div>
+<div class="hook">Trade in<div>plain English.</div></div>
+<div class="desk hide">
+  <div class="nav"><b><i></i>Slant</b><span class="mono">Paper trading</span></div>
+  <div class="ask card"><b>Ask Slant</b><div class="query"></div><strong>↑</strong></div>
+  <div class="terminal hide">
+    <div class="market card">
+      <div class="quote"><b>NOVA</b> Nova Dynamics <strong></strong></div>
+      <div class="chart"></div><div class="stop mono hide"></div>
+    </div>
+    <div class="match card"><b><i></i>Slant AI</b><h2>1 match</h2>
+      <div class="row">Crossed $50 <strong>Yes</strong></div><div class="row">Relative volume <strong></strong></div>
+    </div>
+    <div class="ticket card hide"><b>Buy NOVA</b>
+      <div class="row">Entry <strong></strong></div><div class="row">Stop <strong></strong></div><div class="row">Planned risk <strong></strong></div>
+      <div class="size hide"><b>0</b> shares</div>
+      <div class="approve hide">Approve paper trade</div><div class="sent hide">✓ Paper order sent</div>
+      <div class="cursor hide"></div>
+    </div>
+  </div>
+</div>
+<div class="slate" data-layout-allow-overlap>
+  <div class="brand"><i></i>Slant</div>
+  <div class="tag">Your AI trading desk</div><div class="cta">Start paper trading <b>↗</b></div>
+</div>
+<audio id="score" src="assets/score.wav" data-start="0" data-duration="__DURATION__" data-track-index="3"></audio>
+__MEDIA__
+<div id="progress" class="progress"></div>
+</main>
+<script>
+__PRELUDE__
+const m = film.model, $ = s => document.querySelector(s);
+$('.silk').innerHTML = m.ribbon;
+$('.chart').innerHTML = m.chart;
+$('.stop').textContent = 'STOP $' + m.stop;
+$('.quote strong').textContent = `$${m.entry}.00`;
+$('.match .row:last-child strong').textContent = `${m.relative.toFixed(1)}×`;
+document.querySelectorAll('.ticket .row strong').forEach((el, i) => { el.textContent = '$' + [m.entry, m.stop, m.risk][i]; });
+for (const word of m.prompt) $('.query').appendChild(document.createElement('span')).textContent = word + ' ';
+
+const punch = 'power2.out', sweep = 'power2.inOut';
+tl.fromTo('.silk', { x: 50, y: 30, scale: 1.15 }, { x: -340, y: -160, scale: 1, duration: at(3), ease: 'none' }, 0);
+tl.from('.hook', { y: 70, duration: .5, ease: punch }, 0);
+tl.from('.hook div', { y: 90, opacity: 0, duration: .5, ease: punch }, at(0, .28));
+tl.set('.hook', { opacity: 0 }, at(1, .2));
+// One lime wipe for the reveal, another for the invitation.
+const mask = p => `polygon(0 0, ${p + 25}% 0, ${p}% 100%, 0 100%)`;
+for (const i of [1, 6]) {
+  tl.fromTo('.slate', { clipPath: mask(-25) }, { clipPath: mask(100), duration: .5, ease: sweep }, at(i) - .25);
+  tl.fromTo('.brand', { scale: .74 }, { scale: 1, duration: .55, ease: punch }, at(i));
+  tl.fromTo(i === 1 ? '.tag' : '.cta', { y: 45, opacity: 0 }, { y: 0, opacity: 1, duration: .38 }, at(i, .34));
+}
+tl.set('.tag', { opacity: 0 }, at(3));
+tl.to('.slate', { clipPath: mask(-25), duration: .5, ease: sweep }, at(2) - .25);
+tl.set('.desk', { opacity: 1 }, at(2) - .3);
+tl.set('.desk', { opacity: 0 }, at(6) + .25);
+tl.to('#caption-6', { opacity: 0, duration: .3 }, at(6, 1));
+tl.to('.terminal', { scale: 1.04, duration: at(6) - at(3) - .5, ease: 'none' }, at(3) + .5);
+tl.from('.ask', { scale: .87, y: 60, duration: .5, ease: punch }, at(2));
+document.querySelectorAll('.query span').forEach((word, i) => {
+  tl.set(word, { display: 'inline' }, at(2, .08 + .78 * i / (m.prompt.length - 1)));
+});
+tl.to('.ask', { scale: 1.14, opacity: 0, duration: .28 }, at(3) - .28);
+tl.fromTo('.terminal', { scale: .9, y: 50, opacity: 0 }, { scale: 1, opacity: 1, y: 0, duration: .5, ease: punch }, at(3));
+tl.fromTo('.chart', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: span(3, .56), ease: 'none' }, at(3));
+tl.from('.quote strong', { opacity: 0, duration: .2 }, at(3, .5));
+tl.from('.match .row', { opacity: 0, y: 25, duration: .3, stagger: span(3, .26) }, at(3, .48));
+tl.to('.match', { opacity: 0, y: -50, duration: .24 }, at(4) - .24);
+tl.fromTo('.ticket', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: .28 }, at(4));
+tl.from('.ticket .row', { opacity: 0, stagger: span(4, .32), duration: .24 }, at(4, .04));
+show('.stop', at(4, .36));
+show('.size', at(5, .08));
+count('.size b', m.shares, at(5, .08), span(5, .33));
+show('.approve', at(5, .42));
+const click = at(5, .94);
+tl.fromTo('.cursor', { x: 140, y: 100, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: span(5, .3), ease: sweep }, at(5, .64));
+tl.to('.approve', { scale: .94, duration: .1 }, click - .1);
+tl.set('.approve', { opacity: 0 }, click);
+show('.sent', click, undefined, .15);
+tl.to('.cursor', { opacity: 0, duration: .2 }, click + .1);
+</script>
+</body>
+</html>

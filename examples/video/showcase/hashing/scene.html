@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Consistent hashing</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+__CSS__
+</style>
+</head>
+<body style="margin:0">
+<main id="film" class="film hashing" data-composition-id="hashing" data-start="0" data-duration="__DURATION__" data-width="1920" data-height="1080" data-fps="30">
+<div class="kicker">Distributed systems</div>
+<h1 class="title">Add one server. How many keys move?</h1>
+<div id="formula" class="formula mono hide">hash(key) % <b class="swap"><span id="n4">4</span><span id="n5" class="hide">5</span></b></div>
+<svg viewBox="0 0 1920 1080" role="img" aria-label="Two hundred keys are assigned to cache servers, first by modulo and then on a hash ring, and a fifth server is added to each.">
+  <g id="boxes"></g>
+  <g id="ringArt">
+    <circle id="ring" class="ring" r="295" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90)"/>
+    <g id="markers"></g>
+    <path id="arc" class="arc" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    <text id="arcLabel" class="arcLabel mono hide"></text>
+  </g>
+  <g id="dots"></g>
+</svg>
+<div id="legend" class="legend mono"></div>
+<div id="movedMod" class="counter mod hide"><b><span id="modCount">0</span>%</b>of keys moved</div>
+<div id="movedRing" class="counter ringCount hide"><b><span id="ringCount">0</span>%</b>of keys moved</div>
+<div id="bars" class="bars hide">
+  <div class="row modRow"><div class="name mono">hash(key) % N</div><div id="modBar" class="bar" style="background:var(--red)"></div><b id="modEnd"><span id="modTotal">0</span>%</b></div>
+  <div class="row ringRow"><div class="name mono">hash ring</div><div id="ringBar" class="bar" style="background:var(--green)"></div><b id="ringEnd"><span id="ringTotal">0</span>%</b></div>
+</div>
+__MEDIA__
+<div id="progress" class="progress"></div>
+</main>
+<script>
+__PRELUDE__
+const m = film.model, ease = 'power2.inOut', $ = (id) => document.getElementById(id);
+const svg = (parent, tag, attrs = {}) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const name in attrs) node.setAttribute(name, attrs[name]);
+  return parent.appendChild(node);
+};
+
+// Act one: buckets. Four boxes squeeze to make room for a fifth.
+m.boxes4.forEach((from, s) => {
+  const to = m.boxes5[s], group = svg($('boxes'), 'g', { class: 'hide' });
+  const rect = svg(group, 'rect', { class: 'bucket', x: from.x, y: from.y, width: from.w, height: from.h, rx: 16 });
+  const label = svg(group, 'text', { class: 'bucketLabel mono', x: from.x + from.w / 2, y: from.y - 18, 'text-anchor': 'middle', fill: m.colors[s] });
+  label.textContent = 'cache-' + s;
+  show(group, s < 4 ? at(0, .05) : at(1, .3), at(3, 0));
+  tl.to(rect, { attr: { x: to.x, width: to.w }, duration: span(1, .7), ease }, at(1, .1));
+  tl.to(label, { attr: { x: to.x + to.w / 2 }, duration: span(1, .7), ease }, at(1, .1));
+});
+show('#formula', at(0, .55), at(3, 0));
+tl.to('#n4', { opacity: 0, duration: .2 }, at(2, .05));
+tl.to('#n5', { opacity: 1, duration: .2 }, at(2, .05));
+show('#movedMod', at(2, .1), at(3, 0));
+count('#modCount', m.pctMod, at(2, .1), span(2, .45) + .7);
+
+// Act two: the ring.
+gsap.set('#ringArt', { x: m.center.x, y: m.center.y });
+tl.to('#ring', { strokeDashoffset: 0, duration: span(3, .25), ease }, at(3, .12));
+const legend = $('legend');
+m.colors.forEach((color, s) => {
+  const row = legend.appendChild(document.createElement('div'));
+  row.className = 'hide';
+  row.innerHTML = `<i style="background:${color}"></i>cache-${s}`;
+  show(row, s < 4 ? at(3, .45) : at(5, .15));
+});
+legend.insertAdjacentHTML('beforeend', `<small class="hide">${m.vnodes} points each</small>`);
+show('#legend small', at(3, .45));
+m.markers.forEach((marker) => {
+  const line = svg($('markers'), 'line', { class: 'marker hide', stroke: m.colors[marker.s],
+    x1: marker.a.x - m.center.x, y1: marker.a.y - m.center.y, x2: marker.b.x - m.center.x, y2: marker.b.y - m.center.y });
+  show(line, marker.s < 4 ? at(3, .45) : at(5, .15));
+});
+$('arc').setAttribute('d', m.arc.d);
+gsap.set('#arc', { x: -m.center.x, y: -m.center.y });
+Object.assign($('arcLabel'), { textContent: m.label.text });
+gsap.set('#arcLabel', { attr: { x: m.label.x - m.center.x, y: m.label.y - m.center.y, 'text-anchor': m.label.anchor } });
+tl.to('#arc', { strokeDashoffset: 0, duration: span(4, .5), ease }, at(4, .25));
+show('#arcLabel', at(4, .3), at(5, 0));
+tl.to('#arc', { opacity: 0, duration: .3 }, at(5, 0));
+show('#movedRing', at(5, .45));
+count('#ringCount', m.pctRing, at(5, .45), span(5, .3) + .5);
+
+// Every key is one dot for the whole film; each tween below is one leg of its journey.
+m.keys.forEach((k) => {
+  const dot = svg($('dots'), 'circle', { r: 8, class: 'hide' });
+  const stagger = k.i / m.total, lap = k.rank / m.total, claim = at(5, .45) + lap * span(5, .3);
+  gsap.set(dot, { x: k.p4.x, y: k.p4.y, scale: 0, fill: m.colors[k.mod4] });
+  tl.to(dot, { opacity: 1, scale: 1, duration: .25 }, at(0, .12) + stagger * span(0, .5));
+  tl.to(dot, { x: k.p4w.x, y: k.p4w.y, duration: span(1, .7), ease }, at(1, .1));
+  tl.to(dot, { x: k.p5.x, y: k.p5.y, fill: m.colors[k.mod5], duration: .7, ease }, at(2, .1) + stagger * span(2, .45));
+  tl.to(dot, { x: k.ring.x, y: k.ring.y, fill: m.colors[k.ring4], duration: .9, ease }, at(3, .15) + lap * span(3, .2));
+  if (k.i === m.demo) {
+    tl.to(dot, { scale: 2.2, duration: .3 }, at(4, .05));
+    tl.to(dot, { scale: 1, duration: .3 }, at(5, 0));
+  } else {
+    tl.to(dot, { opacity: .2, duration: .3 }, at(4, .05));
+    tl.to(dot, { opacity: 1, duration: .3 }, at(5, 0));
+  }
+  if (k.ring5 !== k.ring4) {
+    tl.to(dot, { fill: m.colors[k.ring5], scale: 2, duration: .2 }, claim);
+    tl.to(dot, { scale: 1, duration: .3 }, claim + .2);
+  } else {
+    tl.to(dot, { opacity: .3, duration: .3 }, at(5, .45));
+  }
+  tl.to(dot, { opacity: 0, duration: .4 }, at(6, 0));
+});
+
+// Act three: the two results side by side.
+tl.to(['#ringArt', '#legend', '#movedRing'], { opacity: 0, duration: .4 }, at(6, 0));
+show('#bars', at(6, .1));
+[['mod', m.pctMod, at(6, .3), span(6, .2)], ['ring', m.pctRing, at(6, .66), span(6, .12)]].forEach(([name, pct, start, duration]) => {
+  const width = pct * 11;
+  gsap.set(`#${name}Bar`, { width, scaleX: 0 });
+  gsap.set(`#${name}End`, { left: width + 28 });
+  tl.to(`#${name}Bar`, { scaleX: 1, duration, ease: 'power2.out' }, start);
+  count(`#${name}Total`, pct, start, duration);
+});
+</script>
+</body>
+</html>
