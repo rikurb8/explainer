@@ -94,6 +94,8 @@ pi-durable survives a crash: the reference for prose style and structure.
 
 ## Narrated video prototype
 
+[Watch Slant](examples/video/showcase/media/slant-launch.mp4), a fictional AI trading platform launch. The [motion showcase](examples/video/showcase) compares HyperFrames and Remotion versions side by side.
+
 Build a narrated video about this repository on macOS (default speech calls Mistral; choose `say` for offline narration):
 
 ```sh

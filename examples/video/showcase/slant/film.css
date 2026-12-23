@@ -1,0 +1,43 @@
+.slant{--acid:#d2ff43;--night:#090a10;--dim:#b5b5c5;--line:#34353f;background:radial-gradient(ellipse at 86% 34%,#302568,transparent 58%),var(--night);color:#fafaff;letter-spacing:-.04em}
+.slant .silk{position:absolute;width:2400px;top:-40px;left:-30px}
+.slant .hook{position:absolute;left:124px;top:305px;font-size:174px;line-height:1;font-weight:700;letter-spacing:-.064em;word-spacing:.04em}
+.slant .hook div,.slant strong,.slant .size b{color:var(--acid)}
+.slant .slate,.slant .desk{position:absolute;inset:0}
+.slant .slate{background:linear-gradient(112deg,#bbeb34 14%,transparent 14% 19%,#c6f53b 19% 23%,transparent 23% 77%,#ddff72 77% 81%,transparent 81% 86%,#e0ff7f 86%),var(--acid);color:var(--night);text-align:center}
+.slant .brand,.slant .nav b,.slant .match b{display:flex;align-items:center;font-weight:700;letter-spacing:-.085em;line-height:1}
+.slant i{display:inline-block;width:.18em;height:.72em;transform:skewX(-22deg);background:currentColor;box-shadow:-.24em .12em,.24em -.12em;margin:0 .52em 0 .36em}
+.slant .brand{position:absolute;top:294px;width:100%;justify-content:center;font-size:300px;padding-right:24px}
+.slant .tag,.slant .cta{position:absolute;top:660px;width:100%;font-size:58px;letter-spacing:-.055em;font-weight:600}
+.slant .cta b{font-family:Inter;margin-left:10px}
+.slant .desk{background:#090a10ba}
+.slant .nav,.slant .row,.slant .quote{display:flex;align-items:center;justify-content:space-between}
+.slant .nav{position:absolute;left:110px;right:110px;top:70px;font-size:60px}
+.slant .nav i,.slant .match i{color:var(--acid)}
+.slant .nav span,.slant .stop{font-size:28px;letter-spacing:.04em;text-transform:uppercase}
+.slant .nav span:before{content:'';display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--acid);margin-right:18px;box-shadow:0 0 24px #d2ff4380}
+.slant .card{position:absolute;top:0;background:#13141cef;border:2px solid var(--line);border-radius:36px;padding:48px;box-shadow:0 26px 90px #0005;font-size:46px;letter-spacing:-.045em}
+.slant .ask{left:180px;right:180px;top:360px;height:274px;border-color:#9388cd;background:linear-gradient(110deg,#242232,#15151f);box-shadow:0 0 95px #785cee44}
+.slant .ask b{color:#c6bbff;font-size:36px}
+.slant .query{margin-top:30px;font-size:62px;white-space:nowrap;letter-spacing:-.055em}
+.slant .query span{display:none}
+.slant .query:after{content:'';display:inline-block;width:4px;height:1em;vertical-align:middle;background:var(--acid)}
+.slant .ask strong{position:absolute;right:50px;bottom:50px;width:92px;font:700 56px/92px "JetBrains Mono";text-align:center;border-radius:50%;background:var(--acid);color:var(--night)}
+.slant .terminal{position:absolute;left:110px;right:110px;top:206px;height:662px}
+.slant .market{left:0;width:1090px;height:100%}
+.slant .quote{justify-content:flex-start;gap:24px;font-size:34px;color:var(--dim)}
+.slant .quote b{font-size:50px;color:#fff}
+.slant .quote strong{margin-left:auto;font-size:50px}
+.slant .chart{margin-top:4px;font-size:30px;letter-spacing:0}
+.slant .stop{position:absolute;left:48px;top:349px;width:880px;line-height:38px;border-bottom:3px dashed #ff9a94;color:#ffaba7}
+.slant .match,.slant .ticket{right:0;width:582px;height:100%}
+.slant .match h2{margin:90px 0 50px;font-size:100px;letter-spacing:-.06em;word-spacing:.05em;color:var(--acid)}
+.slant .row{font-size:36px;height:90px;color:var(--dim);border-bottom:2px solid var(--line);letter-spacing:-.04em}
+.slant .ticket .row strong{color:#fff}
+.slant .size{position:absolute;top:396px;font-size:54px}
+.slant .size b{font-size:84px;letter-spacing:-.06em}
+.slant .approve,.slant .sent{position:absolute;bottom:46px;left:48px;right:48px;line-height:92px;border-radius:20px;text-align:center;background:var(--acid);color:var(--night);font-size:36px;font-weight:600}
+.slant .sent{color:var(--acid);background:#25331f}
+.slant .cursor{position:absolute;right:72px;bottom:14px;width:56px;height:62px;clip-path:polygon(0 0,100% 58%,55% 61%,32% 100%);background:#fff}
+.slant .cursor:after{content:'';position:absolute;inset:9px;clip-path:inherit;background:#101118}
+.slant .caption{opacity:var(--caption-alpha,1);top:945px;left:0;right:0;width:fit-content;margin:auto;font-size:34px;letter-spacing:-.02em;background:#090a10fa;border-radius:14px;padding:10px 24px}
+.slant .progress{display:none}

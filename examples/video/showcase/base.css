@@ -1,0 +1,10 @@
+/* Shared by both renderers: HyperFrames inlines it, Remotion imports it. */
+.film{--bg:#0e1116;--panel:#171b23;--rule:#2a303c;--ink:#e8eaf0;--muted:#8b93a7;--blue:#5b9cf5;--green:#4fd1a5;--yellow:#f2c14e;--purple:#c58af9;--red:#ff6b5e;
+  position:relative;width:1920px;height:1080px;overflow:hidden;margin:0;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif}
+.film *{box-sizing:border-box}
+.film .mono,.film code{font-family:"JetBrains Mono",monospace}
+.kicker{position:absolute;left:120px;top:66px;font-size:28px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--muted)}
+.title{position:absolute;left:120px;top:112px;margin:0;font-size:68px;font-weight:700;letter-spacing:-1.5px;line-height:1.1;white-space:nowrap}
+.caption{position:absolute;left:210px;right:210px;top:940px;margin:0;text-align:center;font-size:36px;line-height:1.35}
+.progress{position:absolute;left:0;bottom:0;width:1920px;height:6px;background:var(--blue);transform-origin:left}
+.hide{opacity:0}

@@ -1,0 +1,17 @@
+{
+  "name": "explainer-remotion-proof",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "preview": "remotion studio src/index.jsx --public-dir ../hyperframes/project/assets --props ../hyperframes/project/timing.json",
+    "render": "remotion render src/index.jsx durability video.mp4 --public-dir ../hyperframes/project/assets --props ../hyperframes/project/timing.json --concurrency 2",
+    "compare": "sh compare.sh"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  }
+}
