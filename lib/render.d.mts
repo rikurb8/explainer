@@ -8,3 +8,4 @@ export class Book {
 	usesRuntime: boolean;
 	blocks(markdown: string): string;
 }
+export function frontMatter(text: string): { meta: Record<string, string | string[]>; body: string };

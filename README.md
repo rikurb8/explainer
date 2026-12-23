@@ -1,6 +1,6 @@
-# explainer
+# Explainer
 
-A [pi](https://github.com/earendil-works/pi) skill that turns Markdown into books, interactive walkthroughs, and narrated videos:
+A [pi](https://github.com/earendil-works/pi) skill and a Pi Roam plugin that turn Markdown into books, interactive walkthroughs, and narrated videos:
 
 - **Books**: long-form explainers (design docs, API guides, investigations) with a fixed book layout, typography,
   animated sequence and flow diagrams, steppers and notes.
@@ -18,11 +18,46 @@ A [pi](https://github.com/earendil-works/pi) skill that turns Markdown into book
 
 ```sh
 git clone https://github.com/rikurb8/explainer ~/.pi/agent/skills/explainer
-cd ~/.pi/agent/skills/explainer && npm install --ignore-scripts
 ```
+
+The skill needs no `npm install`: `marked` is vendored in `lib/vendor/`.
 
 pi picks the skill up from `~/.pi/agent/skills`. Ask it for an explainer, guide or walkthrough, or follow
 [`SKILL.md`](SKILL.md) yourself.
+
+## Pi Roam plugin
+
+The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on the Plugins page (**Add plugin**), or run
+`pi-roam plugin install <folder>`. Its code runs on the Pi's server with access to that Pi's data.
+
+- An explainer is a thing in a session or another place. Every version is kept, and it opens beside the transcript.
+- **+ New** → Explainer asks what it should explain, as which format, for whom and from which sources, and the agent
+  writes it: the session's own, or, in a project, that of a session started for it. Below a page, a box asks for changes
+  and **Turn into…** makes another format from it. Ready Markdown can be pasted instead.
+- Agents write it with `goodrnd__explainer__page__*` tools; `guide` reads them this repository's `SKILL.md` and examples.
+- `kind: video` in the front matter makes a storyboard (the command line needs no `kind` for one).
+- One-pagers render to PNG and PDF, videos to MP4 and captions, on the server and one at a time. This needs Chrome, and
+  ffmpeg for videos. The files are kept in the Pi's data folder until the next render or the explainer's removal.
+- A walkthrough is taught by the session's own agent: the page shows its lessons and sends it the reader's answers. All
+  readers of one walkthrough share its progress. The page `build.mjs` makes, with its own tutor, is unchanged.
+- Whoever may read a page runs its scripts in a sandboxed frame. Rendered files are made without those scripts and
+  without anything from the network or this machine's disk (`lib/seal.mjs`).
+- Narration goes to Mistral when the server has `MISTRAL_API_KEY`, as on the command line; `tts-provider: say` keeps it
+  on the Mac.
+- The rehearsal player (`--preview`) and the review loop (`loop.mjs`) are command line only.
+
+To develop it (Node 26.15.1 or newer), `src/` is the plugin and `test/` its tests:
+
+```sh
+npm install --ignore-scripts
+npm run plugin:format && npm run plugin:check
+CHROMIUM_BIN=<a Chromium> npm run plugin:test     # without it the browser tests are skipped
+npm test                                          # the command line's tests
+```
+
+The plugin's tests run a real Pi server; only the model's words are scripted. `walkthrough.test.ts` goes from a press in
+the browser to the session's own agent and back; `restart.test.ts` stops the server in the middle of a render. They need
+Chrome, and the video's test macOS and ffmpeg.
 
 ## Live documentation
 

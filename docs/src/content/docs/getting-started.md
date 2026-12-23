@@ -10,7 +10,6 @@ builders without asking an agent to write the source.
 ```sh
 git clone https://github.com/rikurb8/explainer ~/.pi/agent/skills/explainer
 cd ~/.pi/agent/skills/explainer
-npm install --ignore-scripts
 ```
 
 pi discovers the skill in that directory. Ask for an explainer, walkthrough, or
@@ -35,7 +34,7 @@ installing anything. Follow [Books](../books/) to create a full document.
 
 | Output | Needed to build | Needed to use |
 | --- | --- | --- |
-| Book | Node.js and root npm dependencies | A browser |
+| Book | Node.js | A browser |
 | Walkthrough | Same; bundled sources and committed tutor runtime | A static server, browser, and supported model credentials |
 | Video | Node.js, Chrome, ffmpeg, ffprobe; curl for Mistral speech | Any MP4 player |
 | Review loop | Video tools, pi with model access, and transcription support | Browser to read the report |

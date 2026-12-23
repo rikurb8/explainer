@@ -24,7 +24,7 @@ Files in this skill directory (resolve paths against it):
 - `lib/diagrams.mjs`, `lib/highlight.mjs`: diagram DSLs and code highlighting (used by the build).
 - `walkthrough/`: the prebuilt runtime of walkthrough pages (`dist/runtime.js`) and its sources. See "Walkthroughs" below.
 
-Dependencies: `marked` (pinned in `package.json`). If `node_modules` is missing: `cd <skill> && npm install --ignore-scripts`.
+No npm install is needed: `marked` is vendored in `lib/vendor/`.
 
 ## Rules
 
