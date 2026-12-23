@@ -54,7 +54,7 @@ Each explainer has a folder:
 ```
 
 An edit by hand becomes the next version the next time an agent uses the explainer.
-Several chats can use one library at the same time.
+Several chats can use one library at the same time. [See it in your browser](/docs/library/).
 
 ## The skill
 

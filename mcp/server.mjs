@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The explainer MCP server, over stdio: tools on a library of explainers (library.mjs), and the skill that says how to
+// The explainer MCP server, over stdio: tools on a library of explainers (library/store.mjs), and the skill that says how to
 // write them, served as a skill (MCP's Skills extension) and by the guide tool for clients without it.
 // Usage: node mcp/server.mjs [--library DIR] [--sources DIR]
 import { readFile } from "node:fs/promises";
@@ -8,7 +8,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { FORMATS } from "../lib/explainer.mjs";
 import { GUIDES } from "../lib/guide.mjs";
-import { ID, Library } from "./library.mjs";
+import { ID, Library } from "../library/store.mjs";
 import { McpServer, memorySkillFiles, serveStdio, SkillsExtension, z } from "./vendor/sdk.mjs";
 
 const shipped = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");

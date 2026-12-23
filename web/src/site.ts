@@ -9,7 +9,7 @@ export type Format = keyof typeof FORMATS;
 
 /** The docs in reading order, by file name. */
 export const DOCS = [
-	{ label: "Start here", pages: ["getting-started", "mcp"] },
+	{ label: "Start here", pages: ["getting-started", "mcp", "library"] },
 	{ label: "Make something", pages: ["books", "onepagers", "walkthroughs", "videos", "review-loop"] },
 	{ label: "Maintain", pages: ["editing-this-site"] },
 ] as const;

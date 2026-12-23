@@ -1,7 +1,9 @@
-import { ButtonLink, Container, CopyButton, Heading, Link, Text } from "@earendil-works/elanor-react";
+import { ButtonLink, Container, Heading, Link, Text } from "@earendil-works/elanor-react";
 import type { Shot } from "../site.ts";
 import css from "./Example.module.css";
 import { Picture } from "./Picture.tsx";
+import { Sides } from "./Sides.tsx";
+import sides from "./Sides.module.css";
 
 export type ExampleView = {
 	readonly title: string;
@@ -44,36 +46,21 @@ export function Example({ title, kind, description, note, markdown, folder, show
 					</ButtonLink>
 				</div>
 			</header>
-			<div className={shows === "picture" ? `${css.sides} ${css.level}` : css.sides}>
-				<section aria-label="Markdown" className={css.side}>
-					<div className={css.label}>
-						<Text>Markdown</Text>
-						<CopyButton value={markdown} aria-label="Copy the Markdown" />
-					</div>
-					{/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard */}
-					<pre className={css.source} tabIndex={0}>
-						{markdown}
-					</pre>
-				</section>
-				<section aria-label="Result" className={css.side}>
-					<div className={css.label}>
-						<Text>{kind}</Text>
-					</div>
-					{shows === "page" ? (
-						// Its scripts run in an origin of its own, away from this site's.
-						<iframe className={css.page} src={`${folder}index.html`} title={title} sandbox="allow-scripts allow-popups" />
-					) : shows === "video" ? (
-						// biome-ignore lint/a11y/useMediaCaption: the films without a captions file show their words in the picture
-						<video className={css.video} src={`${folder}video.mp4`} poster={shot.src} controls playsInline preload="metadata">
-							{captions ? <track kind="captions" src={`${folder}captions.vtt`} srcLang="en" label="English" /> : null}
-						</video>
-					) : (
-						<a href={shows === "picture" ? `${folder}page.png` : `${folder}index.html`} className={css.sheet}>
-							<Picture shot={shot} alt={`${title}, the finished ${kind.toLowerCase()}`} sizes="(width < 64rem) 90vw, 55vw" eager />
-						</a>
-					)}
-				</section>
-			</div>
+			<Sides markdown={markdown} label={kind} level={shows === "picture"}>
+				{shows === "page" ? (
+					// Its scripts run in an origin of its own, away from this site's.
+					<iframe className={sides.page} src={`${folder}index.html`} title={title} sandbox="allow-scripts allow-popups" />
+				) : shows === "video" ? (
+					// biome-ignore lint/a11y/useMediaCaption: the films without a captions file show their words in the picture
+					<video className={sides.video} src={`${folder}video.mp4`} poster={shot.src} controls playsInline preload="metadata">
+						{captions ? <track kind="captions" src={`${folder}captions.vtt`} srcLang="en" label="English" /> : null}
+					</video>
+				) : (
+					<a href={shows === "picture" ? `${folder}page.png` : `${folder}index.html`} className={sides.sheet}>
+						<Picture shot={shot} alt={`${title}, the finished ${kind.toLowerCase()}`} sizes="(width < 64rem) 90vw, 55vw" eager />
+					</a>
+				)}
+			</Sides>
 		</Container>
 	);
 }

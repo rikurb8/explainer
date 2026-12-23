@@ -4,19 +4,22 @@
   "private": true,
   "type": "module",
   "bin": {
-    "explainer-mcp": "mcp/server.mjs"
+    "explainer-mcp": "mcp/server.mjs",
+    "explainer-library": "library/server.mjs"
   },
   "exports": {
     "./contract": "./src/contract.ts"
   },
   "scripts": {
-    "test": "node --test *.test.mjs \"mcp/*.test.mjs\"",
+    "test": "node --test *.test.mjs \"mcp/*.test.mjs\" \"library/*.test.mjs\"",
     "plugin:format": "biome check --write src test",
     "plugin:check": "tsc -p . && biome check --error-on-warnings src test && pi-roam plugin check .",
     "plugin:test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
     "web:dev": "npm --prefix web run dev",
     "web:build": "npm --prefix web run build",
-    "web:test": "npm --prefix web test"
+    "web:test": "npm --prefix web test",
+    "library": "node library/server.mjs",
+    "library:build": "npm --prefix web run library"
   },
   "peerDependencies": {
     "@earendil-works/pi-roam": "^1.10.0"

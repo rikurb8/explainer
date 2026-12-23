@@ -25,6 +25,7 @@ This builds the gallery's examples, then serves the site and refreshes it as you
 | Gallery | `web/gallery.mjs` |
 | Playground | `web/src/ui/Playground.tsx`, and its first texts in `web/src/starters/` |
 | Home page | `web/src/ui/Home.tsx` |
+| The local library's page | `web/library/`, built into `library/app/` with `npm run library:build` |
 
 ## Write docs
 

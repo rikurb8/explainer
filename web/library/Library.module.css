@@ -1,0 +1,148 @@
+.list {
+	padding-block: var(--semantic-dimension-space-gap-xx-large) var(--semantic-dimension-space-gap-xxx-large);
+}
+.quiet {
+	color: var(--semantic-color-text-secondary);
+}
+.tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	margin-block: var(--semantic-dimension-space-gap-large);
+}
+.tools > :first-child {
+	flex: 1 1 16rem;
+	max-inline-size: 24rem;
+}
+/* A whole page at a fraction of its size; the card around it is the link. */
+.still {
+	--scale: 0.25;
+	inline-size: calc(var(--page) * var(--scale));
+	block-size: calc(var(--tall) * var(--scale));
+	overflow: hidden;
+	box-shadow: var(--semantic-shadow-popup);
+}
+.still iframe {
+	inline-size: var(--page);
+	block-size: var(--tall);
+	border: 0;
+	transform: scale(var(--scale));
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+.leaf {
+	--page: 1000px;
+	--tall: 740px;
+}
+.sheet {
+	--page: 794px;
+	--tall: 1123px;
+	--scale: 0.165;
+}
+.scene {
+	--page: 1280px;
+	--tall: 720px;
+	--scale: 0.24;
+}
+.shot,
+.page {
+	display: block;
+	max-inline-size: 100%;
+	box-shadow: var(--semantic-shadow-popup);
+}
+.folder {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+/* A path may break anywhere rather than push the page wide. */
+.folder code,
+.list > p code {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.state {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-end: var(--semantic-dimension-space-gap-medium);
+}
+.state:empty {
+	display: none;
+}
+.problem,
+.notes,
+.commands {
+	margin: 0;
+	font: var(--semantic-typography-code-secondary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.problem {
+	padding: var(--semantic-dimension-space-padding-x-large);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-edge);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-negative);
+}
+.notes {
+	color: var(--semantic-color-text-secondary);
+}
+.section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--semantic-dimension-space-gap-medium);
+	margin-block-start: var(--semantic-dimension-space-gap-xx-large);
+}
+.section:last-child {
+	margin-block-end: var(--semantic-dimension-space-gap-xxx-large);
+}
+.beats {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+	gap: var(--semantic-dimension-space-gap-large) var(--semantic-dimension-space-gap-medium);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.beats button {
+	display: block;
+	inline-size: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.beats button:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-border-focus-ring, currentColor);
+	outline-offset: var(--semantic-dimension-border-width-focus-ring);
+}
+.beats img,
+.none {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-edge);
+}
+.none {
+	display: grid;
+	place-items: center;
+	color: var(--semantic-color-text-secondary);
+}
+.times {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding-block-start: var(--semantic-dimension-space-gap-medium);
+}
+.wide {
+	overflow-x: auto;
+}
+.commands {
+	max-block-size: 24rem;
+	overflow: auto;
+	padding: var(--semantic-dimension-space-padding-x-large);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-code);
+}

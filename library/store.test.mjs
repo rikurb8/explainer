@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { CHROME } from "../lib/onepager-check.mjs";
-import { idOf, Library } from "./library.mjs";
+import { idOf, Library } from "./store.mjs";
 
 function stage(t) {
 	const root = mkdtempSync(path.join(tmpdir(), "explainer-library-"));

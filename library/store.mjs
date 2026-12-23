@@ -85,6 +85,35 @@ export class Library {
 		return { id, version, markdown };
 	}
 
+	/**
+	 * How an explainer stands, changing nothing: `markdown` as the file is now, `edited` while an edit by hand is no
+	 * version yet, and the newest render.
+	 */
+	async peek(id) {
+		const [markdown, found] = await Promise.all([readText(this.#file(id, "explainer.md")), stat(this.#file(id, "explainer.md")).catch(missing)]);
+		if (markdown === undefined || found === undefined) throw new Error(`no explainer ${id}`);
+		const numbers = await this.#versions(id);
+		const versions = [];
+		for (const version of numbers) versions.push({ version, at: (await stat(this.#file(id, "versions", `${version}.md`))).mtime.toISOString() });
+		const newest = numbers.at(-1);
+		const edited = newest === undefined || (await this.version(id, newest)) !== markdown;
+		return { id, folder: this.#file(id), changed: found.mtime.toISOString(), markdown, versions, edited, render: await this.#newestRender(id) };
+	}
+
+	/** The Markdown of a version, `undefined` when there is none. */
+	version(id, version) {
+		return readText(this.#file(id, "versions", `${version}.md`));
+	}
+
+	/** The folder of the newest render that left the file `name`. */
+	async rendered(id, name) {
+		for (const version of (await this.#rendered(id)).reverse()) {
+			const folder = this.#file(id, "render", `v${version}`);
+			if (RENDERED_FILE.test(name) && (await stat(renderedPath(folder, name)).catch(missing)) !== undefined) return folder;
+		}
+		return undefined;
+	}
+
 	/** Writes the next version of `id`, or a new explainer named by its title. */
 	async write({ id, markdown }) {
 		if (id !== undefined) return this.#changing(id, () => this.#next(id, markdown));
@@ -158,6 +187,14 @@ export class Library {
 		const version = (await this.#versions(id)).at(-1);
 		if (version === undefined) throw new Error(`no explainer ${id}; list shows them`);
 		return version;
+	}
+
+	async #newestRender(id) {
+		const version = (await this.#rendered(id)).at(-1);
+		if (version === undefined) return null;
+		const folder = this.#file(id, "render", `v${version}`);
+		const now = await this.#standing(folder);
+		return now === undefined ? null : { version, folder, status: now.status, detail: now.detail, files: now.files, at: now.at };
 	}
 
 	/** Makes the folder of a new explainer, under the first free name. */

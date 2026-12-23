@@ -4,6 +4,7 @@
 
 - An MCP server (`mcp/server.mjs`) for Claude Code and other clients: explainers in a library of plain files, every
   version kept, and the skill served with the tools.
+- A local library (`library/server.mjs`): the explainers agents make, and old video runs, in the browser.
 - A site (`web/`) in place of the documentation: a gallery with each example beside its Markdown, a playground for whole
   books, one-pagers, walkthroughs and storyboards, and the docs.
 - A label between two boxes of a diagram no longer covers their borders.

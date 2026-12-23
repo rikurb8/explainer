@@ -52,6 +52,25 @@ claude mcp add explainer -s user -- node ~/.pi/agent/skills/explainer/mcp/server
 
 `mcp/vendor/sdk.mjs` is the MCP SDK and zod in one file; `mcp/build-sdk.mjs` makes it from `mcp/package.json`.
 
+## The library
+
+What agents make through the MCP server, in your browser:
+
+```sh
+node ~/.pi/agent/skills/explainer/library/server.mjs              # opens http://localhost:4747
+node ~/.pi/agent/skills/explainer/library/server.mjs --runs runs  # with the archives of video.mjs
+```
+
+- Each explainer is shown beside its Markdown, with its versions, its files and how its render went. The page follows
+  along: what an agent writes, and what you edit by hand, shows within five seconds.
+- `--runs DIR` adds the runs `video.mjs` left in a folder, failed ones too: each beat, what every command took or said,
+  and a command to render it again.
+- It only reads, and answers only this machine. Explainers run in a sandbox, apart from the library and each other; a
+  walkthrough's page, which keeps your credentials in the browser, gets an address of its own.
+- `--library DIR`, `--port N` and `--no-open` do what they say.
+
+Its page is built from `web/library/` into `library/app/` with `npm run library:build`, and committed.
+
 ## Pi Roam plugin
 
 The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on the Plugins page (**Add plugin**), or run
@@ -330,7 +349,9 @@ each pass can incur speech and agent costs. See the [loop guide](web/src/content
 - `lib/walkthrough.mjs`, `lib/walkthrough-page.mjs`: a walkthrough's outline and check questions; its page with the
   bundled sources.
 - `lib/files.mjs`: renders one-pagers and videos to files in a sealed process, for the plugin and the MCP server.
-- `mcp/`: the MCP server and its library of explainers.
+- `mcp/`: the MCP server.
+- `library/`: the library of explainers as files (`store.mjs`), the reader of video runs (`runs.mjs`), and the local
+  server and page that show them.
 - `book.css`: the design.
 - `walkthrough/`: the browser runtime of walkthroughs. `dist/runtime.js` is prebuilt and committed, so building a
   walkthrough needs no bundler. Rebuild it with `cd walkthrough && npm install --ignore-scripts && npm run check &&
