@@ -30,6 +30,7 @@ import {
 	thingTools,
 	WORKSPACE_FROM,
 } from "@earendil-works/pi-roam/v1/worker/harness";
+import { GUIDES } from "../lib/guide.mjs";
 import {
 	Concept,
 	Course,
@@ -72,24 +73,11 @@ const OPEN = agentTool(Workspace.name, "open");
 const PAGE_FROM = `\`page\` from ${agentTool(Workspace.name, "things")} or a make's answer`;
 
 const INSTRUCTIONS = `An explainer is one Markdown text with front matter; its \`kind\` picks the format: none is a book, \`onepager\` a brief, poster or cheat sheet, \`walkthrough\` a course you tutor, \`video\` a narrated video's storyboard. Every version is kept.
-Before writing one, read guide({ topic: "format" }) and the example of your format. Where the guide speaks of build.mjs, video.mjs, loop.mjs or writing files, use these tools instead; the rest (structure, directives, voice) holds as written. A video needs \`kind: video\` in its front matter here.
+Before writing one, read guide({ topic: "format" }) and the guide of your format. Where a guide speaks of a command line or of writing files, use these tools instead; the rest (structure, directives, voice) holds as written. A video needs \`kind: video\` in its front matter here.
 Gather and verify the material first. Then make, and show it with ${OPEN}({ thing: page }). Markdown that doesn't build is refused with the reason. \`notes\` in the answers are the build's findings: word budgets, a video's pace. Change it with edit.
 An <explainer-brief page name format> block is a person asking for a new explainer from its form: its page is already open to them as an empty draft. Gather what it takes from the sources they name and the project, then write that page's first version with write({ page, markdown }) in that format; never make another page. If the brief leaves something open, choose sensibly and say what you chose in a line or two; ask only when you can't write anything useful. "Made from explainer X": read({ page: X }) is your material; fit it to the new format instead of copying it. An <explainer-change page name> block asks for a change to that page: read it, edit it, and say in a line what you changed.
 One-pagers and videos also render to files: render does it and answers how it went; one still running in the answer takes longer, so end your turn and a message tells you when it is done. Then look at the picture (\`image((await tools.goodrnd__explainer__page__look({ page, name: "page.png" })).dataUrl)\`): a one-pager that does not fit fails, saying which panels. Look at a video's beats by number ("000.png"). Scripts in the Markdown and pictures from the network don't show in rendered files. A video's narration goes to Mistral's speech API when the server has MISTRAL_API_KEY; for private material set \`tts-provider: say\` (macOS). Render a video only when asked for one or once its storyboard is settled.
 A walkthrough: write it, open it, and let the person press Start. You are the tutor, its page is the blackboard. Messages in a <walkthrough page kind lesson?> block are the reader's words from that page. On kind="start", or to pick up again, read guide({ topic: "tutor" }) and outline({ page }). Teach one concept at a time with teach: \`markdown\` is the lesson, \`question\` one check question. Then end your turn with at most one line of text and wait. On kind="answer" call grade, then finish the concept once understood, and teach the next lesson when the reader is ready. On kind="ask" answer with a lesson without a question. Never show the outline's expected answers before the reader has answered. The outline's sources are files of the project: read them with your own tools.`;
-
-const GUIDES = {
-	format: "SKILL.md",
-	template: "template.md",
-	book: "examples/durable/book.md",
-	brief: "examples/durable/brief.md",
-	poster: "examples/durable/poster.md",
-	cheatsheet: "examples/durable/cheatsheet.md",
-	walkthrough: "examples/durable/walkthrough.md",
-	video: "examples/video/fireship.md",
-	"relaxed-video": "examples/video/explainer.md",
-	"video-review": "review/video.md",
-} as const;
 
 const TUTOR = `- Teach the outline in order, one concept at a time. Say which concept this is and how it connects to the one before.
 - Never use a name the reader has not met. A concrete example first, then the rule, then why it is needed.
@@ -104,7 +92,7 @@ function guide() {
 	return defineTool({
 		name: "guide",
 		description:
-			"Reads how to write explainers: `format` (the whole reference; read it first), `tutor` (how to teach a walkthrough), `template` (every book directive), an example by format, or `video-review`.",
+			"Reads how to write explainers: `format` (the rules and the Markdown; read it first), a format by its name (its own rules and an example), `tutor` (how to teach a walkthrough), `template` (every book directive), or `video-review`.",
 		parameters: obj({
 			topic: oneOf(
 				"format",
@@ -123,7 +111,11 @@ function guide() {
 		structuredOutputSchema: str(),
 		replay: "safe",
 		execute: async ({ topic }) =>
-			answered(topic === "tutor" ? TUTOR : await readFile(pluginFile(GUIDES[topic]), "utf8")),
+			answered(
+				topic === "tutor"
+					? TUTOR
+					: (await Promise.all(GUIDES[topic].map((file) => readFile(pluginFile(file), "utf8")))).join("\n\n"),
+			),
 	});
 }
 

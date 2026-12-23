@@ -54,6 +54,8 @@ export const Job = obj({
 /** Where a page's renders are, each in a folder of its own. */
 export const pageFolder = (dataDir: string, page: PageId) =>
 	join(dataDir, explainerPlugin.name, encodeURIComponent(page));
+/** Where render `run` of a page is. */
+export const runFolder = (dataDir: string, page: PageId, run: string) => join(pageFolder(dataDir, page), run);
 
 const LessonText = obj({ markdown: str() });
 const ofPage = obj({ page: PageId });

@@ -9,8 +9,8 @@ const css = readFileSync(new URL("./book.css", import.meta.url), "utf8") + readF
 const doc = (style, body, extra = "") => `---\ntitle: T\nkind: onepager\nstyle: ${style}\n${extra}colophon: from tests\n---\n${body}`;
 
 test("the skill's one-pager example builds", () => {
-	const skill = readFileSync(new URL("./SKILL.md", import.meta.url), "utf8");
-	const source = skill.split("## One-pagers")[1].split("```markdown\n")[1].split("```")[0];
+	const skill = readFileSync(new URL("./reference/onepager.md", import.meta.url), "utf8");
+	const source = skill.split("```markdown\n")[1].split("```")[0];
 	assert.equal(buildOnepager(source, css).style, "brief");
 });
 

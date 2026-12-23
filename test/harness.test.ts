@@ -46,12 +46,12 @@ const json = (text: string) => JSON.parse(text.slice(text.indexOf("{")));
 it("makes, edits and refuses what doesn't build", { timeout: 120_000 }, async () => {
 	const made = json(
 		await script(
-			'const { page } = await make({ name: "B", markdown: "# One\\nHello." }); const e = await edit({ page, edits: [{ old: "Hello", new: "Bye" }] }); return { page, e, r: await read({ page }), guide: (await guide({ topic: "format" })).length };',
+			'const { page } = await make({ name: "B", markdown: "# One\\nHello." }); const e = await edit({ page, edits: [{ old: "Hello", new: "Bye" }] }); return { page, e, r: await read({ page }), guide: (await guide({ topic: "format" })).match(/^# .*/gm).slice(0, 2) };',
 		),
 	);
 	assert.deepEqual(made.e, { version: 2, format: "book", notes: [] });
 	assert.equal(made.r.markdown, "# One\nBye.");
-	assert.ok(made.guide > 10_000);
+	assert.deepEqual(made.guide, ["# Explainer", "# The Markdown"]);
 	assert.match(
 		await script(`return await write({ page: ${JSON.stringify(made.page)}, markdown: "# A\\n:::nope\\n:::" });`),
 		/unknown directive :::nope/,

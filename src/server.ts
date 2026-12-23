@@ -27,14 +27,15 @@ import {
 	thingServer,
 } from "@earendil-works/pi-roam/v1/server";
 import { SignIns } from "@earendil-works/pi-roam/v1/server/sign-in";
-import { type Edits, PageId, PageKind, type VersionRow, type Written } from "./contract.ts";
+import { RENDERED_FILE, renderedPath } from "../lib/files.mjs";
+import { PageId, PageKind, type VersionRow, type Written } from "./contract.ts";
 import { messages } from "./messages.ts";
-import { FILE_PATH, FRAME_PATH, HTML_FILE, pathOf, RENDERED_FILE } from "./own.ts";
-import { built, lessonPage, outlineOf, type Styles } from "./pages.ts";
+import { FILE_PATH, FRAME_PATH, HTML_FILE, pathOf } from "./own.ts";
+import { built, edited, lessonPage, outlineOf, type Styles } from "./pages.ts";
 import { explainerPlugin } from "./plugin.ts";
-import { renderedPath, runRenders } from "./render.ts";
+import { runRenders } from "./render.ts";
 import { begun, changeAsked, Starter, said, serveStarter } from "./said.ts";
-import { PagesStore, serveStore } from "./store.ts";
+import { PagesStore, runFolder, serveStore } from "./store.ts";
 
 const NO_VERSION: VersionRow = { version: 1, format: "book", writtenAt: NO_TIME, concepts: [] };
 const PICTURE_MAX = 6 * 1024 * 1024;
@@ -141,7 +142,7 @@ export default defineFacet((host) => {
 				picture: async ({ name }, ctx) => {
 					const now = await store.run({ page }, ctx);
 					if (now === null) throw noFile();
-					const bytes = await readFile(renderedPath(runtime.value.dataDir, page, now.run, name)).catch(
+					const bytes = await readFile(renderedPath(runFolder(runtime.value.dataDir, page, now.run), name)).catch(
 						() => undefined,
 					);
 					if (bytes === undefined) throw noFile();
@@ -200,21 +201,6 @@ export default defineFacet((host) => {
 	});
 	serveRoutes(host);
 });
-
-function edited(markdown: string, edits: Edits): string {
-	let text = markdown;
-	for (const { old, new: replacement } of edits) {
-		const at = text.indexOf(old);
-		if (at < 0 || text.indexOf(old, at + 1) >= 0) {
-			const times = at < 0 ? "not" : "more than once";
-			throw invalid("args", `explainer: ${times} in the explainer: ${JSON.stringify(old.slice(0, 80))}`, {
-				message: messages.message("editRefused"),
-			});
-		}
-		text = text.slice(0, at) + replacement + text.slice(at + old.length);
-	}
-	return text;
-}
 
 /** `path` signed in as the calling person's sign-in: a frame and a video element carry no token of their own. */
 async function signedUrl(path: string, lasts: "once" | "day", ctx: Ctx<PiRoamPrincipal>): Promise<string> {
@@ -319,7 +305,7 @@ async function filed(page: PageId, name: string, dataDir: string, ctx: Ctx): Pro
 	}
 	const now = RENDERED_FILE.test(name) ? await store.run({ page }, ctx) : null;
 	if (now === null) return { kind: "error", status: 404 };
-	const file = await open(renderedPath(dataDir, page, now.run, name)).catch(() => undefined);
+	const file = await open(renderedPath(runFolder(dataDir, page, now.run), name)).catch(() => undefined);
 	if (file === undefined) return { kind: "error", status: 404 };
 	// Closed at the request's end, a disconnect included.
 	void untilAborted(ctx).finally(() => file.close());

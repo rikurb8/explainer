@@ -132,7 +132,7 @@ function reviewPrompt(pass, previous) {
 function revisePrompt(storyboard, review, notes) {
 	return [
 		`You are the author in a controlled explainer-video loop. Revise the storyboard ${storyboard} against the review ${review}.`,
-		`Follow the video-script rules in ${HERE}/SKILL.md. Fix the findings in Next pass order, then the remaining must-fix items; preserve the Keep items.`,
+		`Follow the video-script rules in ${HERE}/reference/video.md and the prose rules in ${HERE}/SKILL.md. Fix the findings in Next pass order, then the remaining must-fix items; preserve the Keep items.`,
 		notes ? `The human director added notes; they override the review where they conflict:\n${notes}` : "",
 		`Edit only ${storyboard}. Run \`node ${HERE}/video.mjs ${storyboard} --check\` and fix any errors. Do not render.`,
 		"Finish with a short list: finding ID → what you changed (or why you did not).",
