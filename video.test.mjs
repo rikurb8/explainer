@@ -343,6 +343,13 @@ test("flow routes between rows with elbows, one lane per direction, and a pulse 
 	assert.equal(new Set(segments(straight).map((p) => p[0])).size, 1);
 });
 
+test("a label between two boxes leaves their borders alone", () => {
+	const html = flow('box a "A"\nbox b "B"\narrow a -> b "task"', { id: "t", label: "test" });
+	const [a, b] = [...html.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="44"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+	const [, x, width] = /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="13"/.exec(html);
+	assert.ok(Number(x) > a[0] + a[1] && Number(x) + Number(width) < b[0]);
+});
+
 test("wide horizontal return-arrow labels stay separate and inside the SVG", () => {
 	const html = flow('box a "A"\nbox b "B"\narrow a -> b "request"\narrow b -> a "response"', { id: "t", label: "test" });
 	const [top, height] = html.match(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)" rx=/).slice(1).map(Number);
