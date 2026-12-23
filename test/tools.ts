@@ -1,0 +1,3 @@
+/** The explainer's tools under short names, for the scripts of the tests. */
+export const shortTools =
+	"const { goodrnd__explainer__page__make: make, goodrnd__explainer__page__edit: edit, goodrnd__explainer__page__read: read, goodrnd__explainer__page__write: write, goodrnd__explainer__page__guide: guide, goodrnd__explainer__page__render: render, goodrnd__explainer__page__status: status, goodrnd__explainer__page__look: look, goodrnd__explainer__page__outline: outline, goodrnd__explainer__page__teach: teach, goodrnd__explainer__page__grade: grade, goodrnd__explainer__page__finish: finish } = tools;";
