@@ -1,0 +1,10 @@
+.gallery {
+	padding-block-start: var(--semantic-dimension-space-gap-xx-large);
+}
+.lede {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+}
+.filter {
+	margin-block: var(--semantic-dimension-space-gap-large);
+}

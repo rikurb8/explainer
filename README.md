@@ -1,6 +1,6 @@
 # Explainer
 
-A [pi](https://github.com/earendil-works/pi) skill and a Pi Roam plugin that turn Markdown into books, interactive walkthroughs, and narrated videos:
+A [pi](https://github.com/earendil-works/pi) skill, an MCP server and a Pi Roam plugin that turn Markdown into books, interactive walkthroughs, and narrated videos:
 
 - **Books**: long-form explainers (design docs, API guides, investigations) with a fixed book layout, typography,
   animated sequence and flow diagrams, steppers and notes.
@@ -25,6 +25,52 @@ The skill needs no `npm install`: `marked` is vendored in `lib/vendor/`.
 pi picks the skill up from `~/.pi/agent/skills`. Ask it for an explainer, guide or walkthrough, or follow
 [`SKILL.md`](SKILL.md) yourself.
 
+## MCP server
+
+For Claude Code, Claude Desktop, VS Code and other MCP clients. It runs on your machine, over stdio, and needs Node 22
+or newer and no `npm install`:
+
+```sh
+claude mcp add explainer -s user -- node ~/.pi/agent/skills/explainer/mcp/server.mjs
+```
+
+```json
+{ "mcpServers": { "explainer": { "command": "node", "args": ["/path/to/explainer/mcp/server.mjs"] } } }
+```
+
+- Its tools are `list`, `read`, `write`, `edit`, `render` and `look`. It also serves this repository's skill, which
+  clients with [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) load by themselves; for the
+  others there is a `guide` tool.
+- Explainers live as plain files in a library, `~/Explainers` or `--library DIR`: a folder each, with `explainer.md`,
+  the page as `index.html`, every version, and the rendered files. Edit `explainer.md` by hand if you like: it becomes
+  the next version.
+- One-pagers and videos render as they do for the plugin: one at a time, without the Markdown's scripts, the network or
+  this machine's files. Rendering needs Chrome, and ffmpeg for videos. A render ends with the chat that started it.
+- A walkthrough becomes the page with its own tutor. It bundles files only from the project the client runs the server
+  in, or `--sources DIR`.
+- Narration goes to Mistral when the server's environment has `MISTRAL_API_KEY`.
+
+`mcp/vendor/sdk.mjs` is the MCP SDK and zod in one file; `mcp/build-sdk.mjs` makes it from `mcp/package.json`.
+
+## The library
+
+What agents make through the MCP server, in your browser:
+
+```sh
+node ~/.pi/agent/skills/explainer/library/server.mjs              # opens http://localhost:4747
+node ~/.pi/agent/skills/explainer/library/server.mjs --runs runs  # with the archives of video.mjs
+```
+
+- Each explainer is shown beside its Markdown, with its versions, its files and how its render went. The page follows
+  along: what an agent writes, and what you edit by hand, shows within five seconds.
+- `--runs DIR` adds the runs `video.mjs` left in a folder, failed ones too: each beat, what every command took or said,
+  and a command to render it again.
+- It only reads, and answers only this machine. Explainers run in a sandbox, apart from the library and each other; a
+  walkthrough's page, which keeps your credentials in the browser, gets an address of its own.
+- `--library DIR`, `--port N` and `--no-open` do what they say.
+
+Its page is built from `web/library/` into `library/app/` with `npm run library:build`, and committed.
+
 ## Pi Roam plugin
 
 The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on the Plugins page (**Add plugin**), or run
@@ -34,7 +80,7 @@ The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on
 - **+ New** → Explainer asks what it should explain, as which format, for whom and from which sources, and the agent
   writes it: the session's own, or, in a project, that of a session started for it. Below a page, a box asks for changes
   and **Turn into…** makes another format from it. Ready Markdown can be pasted instead.
-- Agents write it with `goodrnd__explainer__page__*` tools; `guide` reads them this repository's `SKILL.md` and examples.
+- Agents write it with `goodrnd__explainer__page__*` tools; `guide` reads them this repository's skill and examples.
 - `kind: video` in the front matter makes a storyboard (the command line needs no `kind` for one).
 - One-pagers render to PNG and PDF, videos to MP4 and captions, on the server and one at a time. This needs Chrome, and
   ffmpeg for videos. The files are kept in the Pi's data folder until the next render or the explainer's removal.
@@ -52,30 +98,27 @@ To develop it (Node 26.15.1 or newer), `src/` is the plugin and `test/` its test
 npm install --ignore-scripts
 npm run plugin:format && npm run plugin:check
 CHROMIUM_BIN=<a Chromium> npm run plugin:test     # without it the browser tests are skipped
-npm test                                          # the command line's tests
+npm test                                          # the command line's and the MCP server's tests
 ```
 
 The plugin's tests run a real Pi server; only the model's words are scripted. `walkthrough.test.ts` goes from a press in
 the browser to the session's own agent and back; `restart.test.ts` stops the server in the middle of a render. They need
 Chrome, and the video's test macOS and ffmpeg.
 
-## Live documentation
+## The site
 
-The Astro + Starlight site in [`docs/`](docs/) has task-based guides and an editable Markdown/diagram playground
-using the actual renderer. Most pages are Markdown; interactive pages use MDX and Astro components.
-Node.js 22.23.4 or newer is required for the docs site.
+[`web/`](web/) is the site: a gallery of what Explainer makes, each beside its Markdown; a playground that runs the real
+builder in the browser; and the docs. It is an Astro app built with [Elanor](https://elanor.earendil.com) and needs
+Node.js 22.23.4 or newer. The built site is static files.
 
 ```sh
-npm --prefix docs ci --ignore-scripts
-npm run docs:dev                  # live editing and browser preview
-npm run docs:test                 # sample rendering and safety checks
-npm run docs:build                # static site in docs/dist, including search
-npm --prefix docs run preview     # preview the production build
+npm --prefix web ci --ignore-scripts
+npm run web:dev                   # builds the gallery's examples, then serves the site
+npm run web:test                  # the examples, the playground's sandbox, the docs' snippets and links
+npm run web:build                 # type-checks, and writes web/dist
 ```
 
-Edit `docs/src/content/docs/` for prose and `examples/playground.md` for the live example.
-The playground previews content fragments; terminal commands, speech, and video encoding stay local.
-No deployment is configured. The source guide is [`docs/src/content/docs/getting-started.md`](docs/src/content/docs/getting-started.md).
+[Working on this site](web/src/content/docs/editing-this-site.md) says where things are. No deployment is configured.
 
 ## Use
 
@@ -289,11 +332,11 @@ node loop.mjs storyboard.md -o runs/my-loop --passes 2 --pause
 
 Open `runs/my-loop/report.html` for per-pass reviews, video, and clickable frame evidence.
 The original storyboard is copied, never edited. Requires pi with model access and the video toolchain;
-each pass can incur speech and agent costs. See the [loop guide](docs/src/content/docs/review-loop.md).
+each pass can incur speech and agent costs. See the [loop guide](web/src/content/docs/review-loop.md).
 
 ## Layout
 
-- `docs/`: the Astro + Starlight documentation site and sandboxed live playground.
+- `web/`: the site: the gallery, the playground and the docs.
 - `build.mjs`: the book and walkthrough CLI.
 - `video.mjs`: the local narrated-video CLI; `examples/video/explainer.md` is the sample storyboard.
 - `review/`: the review workflow, code review guidance, and video critique lens.
@@ -301,7 +344,14 @@ each pass can incur speech and agent costs. See the [loop guide](docs/src/conten
   `rehearsal.test.mjs` covers it.
 - `lib/render.mjs`: Markdown, directives and the page runtime (shared by books and walkthrough cards).
 - `lib/diagrams.mjs`, `lib/highlight.mjs`: the flow and sequence DSLs, code highlighting.
-- `lib/walkthrough.mjs`: builds walkthrough pages (outline, check questions, bundled sources).
+- `lib/explainer.mjs`: which format a text is and the page it becomes, for every app over the renderer. It and what it
+  imports run in a browser too.
+- `lib/walkthrough.mjs`, `lib/walkthrough-page.mjs`: a walkthrough's outline and check questions; its page with the
+  bundled sources.
+- `lib/files.mjs`: renders one-pagers and videos to files in a sealed process, for the plugin and the MCP server.
+- `mcp/`: the MCP server.
+- `library/`: the library of explainers as files (`store.mjs`), the reader of video runs (`runs.mjs`), and the local
+  server and page that show them.
 - `book.css`: the design.
 - `walkthrough/`: the browser runtime of walkthroughs. `dist/runtime.js` is prebuilt and committed, so building a
   walkthrough needs no bundler. Rebuild it with `cd walkthrough && npm install --ignore-scripts && npm run check &&

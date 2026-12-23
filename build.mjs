@@ -7,10 +7,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBook } from "./lib/book.mjs";
-import { frontMatter } from "./lib/render.mjs";
+import { formatOf } from "./lib/explainer.mjs";
 import { sealed, SEAL } from "./lib/seal.mjs";
-import { buildOnepager, checkOnepager } from "./lib/onepager.mjs";
-import { buildWalkthrough } from "./lib/walkthrough.mjs";
+import { buildOnepager } from "./lib/onepager.mjs";
+import { checkOnepager } from "./lib/onepager-check.mjs";
+import { buildWalkthrough } from "./lib/walkthrough-page.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CSS = readFileSync(path.join(HERE, "book.css"), "utf8");
@@ -27,7 +28,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 	const output = o >= 0 ? args[o + 1] : input.replace(/\.md$/, "") + ".html";
 	try {
 		const source = readFileSync(input, "utf8");
-		const kind = frontMatter(source).meta.kind;
+		const kind = formatOf(source);
+		if (kind === "video") throw new Error("a video's storyboard renders with video.mjs");
 		if (kind === "onepager") {
 			const { html: page, warnings, size, style, words } = buildOnepager(source, CSS + readFileSync(path.join(HERE, "onepager.css"), "utf8"));
 			const html = SEAL ? sealed(page) : page;

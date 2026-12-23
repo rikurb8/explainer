@@ -1,0 +1,11 @@
+---
+import book from "../starters/book.md?raw";
+import onepager from "../starters/onepager.md?raw";
+import video from "../starters/video.md?raw";
+import walkthrough from "../starters/walkthrough.md?raw";
+import Site from "../layouts/Site.astro";
+import { Playground } from "../ui/Playground.tsx";
+---
+<Site title="Playground" section="playground" wide description="Write a book, a one-pager, a walkthrough or a storyboard in Markdown and see it built as you type.">
+	<Playground client:load starters={{ book, onepager, walkthrough, video }} />
+</Site>

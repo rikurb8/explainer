@@ -1,0 +1,10 @@
+---
+import { at } from "../../site.ts";
+const first = at("/docs/getting-started/");
+---
+<!doctype html>
+<meta charset="utf-8" />
+<title>Explainer docs</title>
+<meta http-equiv="refresh" content={`0;url=${first}`} />
+<link rel="canonical" href={first} />
+<a href={first}>Get started</a>

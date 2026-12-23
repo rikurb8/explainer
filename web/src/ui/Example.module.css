@@ -1,0 +1,22 @@
+.example {
+	max-inline-size: var(--wide);
+	padding-block-start: var(--semantic-dimension-space-gap-large);
+}
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-large);
+	margin-block: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-large);
+}
+.description {
+	max-inline-size: 44em;
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-small);
+}

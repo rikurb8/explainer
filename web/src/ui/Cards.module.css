@@ -1,0 +1,42 @@
+.filter {
+	overflow-x: auto;
+	white-space: nowrap;
+}
+.rows {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+	gap: var(--semantic-dimension-space-gap-large);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.card {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	overflow: hidden;
+	background: var(--semantic-color-background-surface);
+}
+.picture {
+	display: grid;
+	place-items: center;
+	block-size: 15rem;
+	padding: var(--semantic-dimension-space-padding-xx-large);
+	box-sizing: border-box;
+	background: var(--semantic-color-background-fill-secondary);
+}
+.picture img {
+	max-block-size: calc(15rem - 2 * var(--semantic-dimension-space-padding-xx-large));
+}
+.words {
+	padding: var(--semantic-dimension-space-padding-x-large);
+}
+.text {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+.quiet,
+.text {
+	color: var(--semantic-color-text-secondary);
+}

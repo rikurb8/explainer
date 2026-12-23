@@ -13,5 +13,3 @@ export const pathOf = (route: string, workspace: WorkspaceId, page: PageId, name
 
 /** A page's HTML file by its version: made when asked, never stored. */
 export const HTML_FILE = /^v([1-9][0-9]{0,8})\.html$/;
-/** The files a render leaves; a beat's frame is `<nnn>.png`. */
-export const RENDERED_FILE = /^(page\.png|page\.pdf|video\.mp4|captions\.vtt|[0-9]{3}\.png)$/;

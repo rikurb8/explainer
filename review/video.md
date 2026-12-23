@@ -6,7 +6,7 @@ Judge whether this audience would want to keep watching, understand the point, a
 
 Identify the rendered file, duration, audience, intended style, and available source. A storyboard alone gets a **script review**, not a verdict on the finished video.
 
-For explainer output, read [../SKILL.md](../SKILL.md)'s video instructions, then inspect the supplied run directory:
+For explainer output, read [../reference/video.md](../reference/video.md), then inspect the supplied run directory:
 
 - `source.md`: the exact storyboard used for that run, not a potentially newer working copy.
 - `manifest.json`: status, beat IDs, narration, start/end times, asset paths, and measured durations.

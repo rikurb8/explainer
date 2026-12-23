@@ -3,14 +3,15 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { buildOnepager, CHROME, checkOnepager, pageSize } from "./lib/onepager.mjs";
+import { buildOnepager, pageSize } from "./lib/onepager.mjs";
+import { CHROME, checkOnepager } from "./lib/onepager-check.mjs";
 
 const css = readFileSync(new URL("./book.css", import.meta.url), "utf8") + readFileSync(new URL("./onepager.css", import.meta.url), "utf8");
 const doc = (style, body, extra = "") => `---\ntitle: T\nkind: onepager\nstyle: ${style}\n${extra}colophon: from tests\n---\n${body}`;
 
 test("the skill's one-pager example builds", () => {
-	const skill = readFileSync(new URL("./SKILL.md", import.meta.url), "utf8");
-	const source = skill.split("## One-pagers")[1].split("```markdown\n")[1].split("```")[0];
+	const skill = readFileSync(new URL("./reference/onepager.md", import.meta.url), "utf8");
+	const source = skill.split("```markdown\n")[1].split("```")[0];
 	assert.equal(buildOnepager(source, css).style, "brief");
 });
 

@@ -3,7 +3,9 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { buildOnepager, checkOnepager } from "./lib/onepager.mjs";
+import { findChrome } from "./lib/chrome.mjs";
+import { buildOnepager } from "./lib/onepager.mjs";
+import { checkOnepager } from "./lib/onepager-check.mjs";
 
 /** A Chrome that notes each launch and aborts the first `crashes` of them, then does what a page's check needs. */
 function fakeChrome(folder, crashes, exit = "kill -ABRT $$") {
@@ -43,4 +45,16 @@ test("a Chrome that fails otherwise is not started again", (t) => {
 	const failing = fakeChrome(folder, 99, "exit 1");
 	assert.throws(() => checkOnepager(html, size, path.join(folder, "page.html"), failing.file));
 	assert.equal(failing.launches(), 1);
+});
+
+test("Chrome is CHROME_PATH, else where the platform keeps it", (t) => {
+	const folder = mkdtempSync(path.join(tmpdir(), "chrome-"));
+	t.after(() => rmSync(folder, { recursive: true, force: true }));
+	const chromium = path.join(folder, "chromium");
+	writeFileSync(chromium, "");
+	assert.equal(findChrome({ CHROME_PATH: "/x/chrome", PATH: folder }, "linux"), "/x/chrome");
+	assert.notEqual(findChrome({ PATH: folder }, "linux"), chromium);
+	chmodSync(chromium, 0o755);
+	assert.equal(findChrome({ PATH: `/nowhere${path.delimiter}${folder}` }, "linux"), chromium);
+	assert.match(findChrome({}, "darwin"), /Google Chrome$/);
 });

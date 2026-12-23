@@ -1,0 +1,27 @@
+---
+import { readFileSync } from "node:fs";
+import { EXAMPLES } from "../../../gallery.mjs";
+import Site from "../../layouts/Site.astro";
+import { shotOf } from "../../shots.ts";
+import { at } from "../../site.ts";
+import { Example } from "../../ui/Example.tsx";
+
+export const getStaticPaths = () => EXAMPLES.map((example) => ({ params: { id: example.id }, props: { example } }));
+const { example } = Astro.props;
+const { id, format, title, kind, description, note, captions } = example;
+const SHOWS = { book: "page", onepager: "picture", walkthrough: "link", video: "video" } as const;
+---
+<Site title={title} section="gallery" wide description={description}>
+	<Example
+		title={title}
+		kind={kind}
+		description={description}
+		note={note}
+		markdown={readFileSync(`public/examples/${id}/source.md`, "utf8")}
+		folder={at(`/examples/${id}/`)}
+		shows={SHOWS[format]}
+		captions={captions !== undefined}
+		shot={await shotOf(id)}
+		gallery={at("/gallery/")}
+	/>
+</Site>

@@ -1,0 +1,14 @@
+---
+import { EXAMPLES } from "../../../gallery.mjs";
+import Site from "../../layouts/Site.astro";
+import { shotOf } from "../../shots.ts";
+import { at } from "../../site.ts";
+import { Gallery } from "../../ui/Gallery.tsx";
+
+const rows = await Promise.all(
+	EXAMPLES.map(async ({ id, format, title, kind, description }) => ({ id, format, title, kind, description, href: at(`/gallery/${id}/`), shot: await shotOf(id) })),
+);
+---
+<Site title="Gallery" section="gallery" description="Books, one-pagers, walkthroughs and videos made with Explainer, each beside its Markdown.">
+	<Gallery client:load rows={rows} />
+</Site>

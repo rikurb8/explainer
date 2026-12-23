@@ -1,0 +1,32 @@
+/* Unlayered, so it wins over Elanor's layers. Elanor's tokens only; the explainers keep their own design. */
+html {
+	/* The most a page that shows Markdown beside its result takes. */
+	--wide: 104rem;
+	scroll-padding-block-start: var(--semantic-dimension-space-gap-large);
+}
+body {
+	position: relative;
+	margin: 0;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+.frame {
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100dvh;
+}
+main {
+	flex: 1;
+}
+.skip {
+	position: absolute;
+	inset-block-start: -100%;
+}
+.skip:focus {
+	inset: var(--semantic-dimension-space-gap-small) auto auto var(--semantic-dimension-space-gap-small);
+	z-index: 1;
+	padding: var(--semantic-dimension-space-padding-medium);
+	background: var(--semantic-color-background-surface);
+}

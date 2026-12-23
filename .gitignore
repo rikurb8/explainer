@@ -1,9 +1,11 @@
 node_modules/
 walkthrough/node_modules/
+mcp/node_modules/
 example.html
 docs/run-browser-plan/
-docs/node_modules/
-docs/dist/
-docs/.astro/
+web/node_modules/
+web/dist/
+web/.astro/
+web/public/examples/
 runs/
 examples/picture-book/video/
