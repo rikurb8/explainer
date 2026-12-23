@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
 import { buildBook } from "./lib/book.mjs";
 import { formatOf } from "./lib/explainer.mjs";
 import { sealed, SEAL } from "./lib/seal.mjs";
-import { buildOnepager, checkOnepager } from "./lib/onepager.mjs";
-import { buildWalkthrough } from "./lib/walkthrough.mjs";
+import { buildOnepager } from "./lib/onepager.mjs";
+import { checkOnepager } from "./lib/onepager-check.mjs";
+import { buildWalkthrough } from "./lib/walkthrough-page.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CSS = readFileSync(path.join(HERE, "book.css"), "utf8");

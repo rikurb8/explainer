@@ -5,7 +5,8 @@ export type Built = { format: Format; title: string | undefined; html: string; n
 export const FORMATS: readonly Format[];
 export function formatOf(markdown: string): Format;
 export function titleOf(markdown: string): string | undefined;
-export function buildExplainer(source: string, styles: Styles): Built;
+export function buildExplainer(source: string, styles: Styles, options?: { anyVoice?: boolean }): Built;
+export function fitted(html: string): string;
 export function lessonPage(markdown: string, lesson: number, styles: Styles): string;
 export function outlineOf(markdown: string): {
 	title: string;

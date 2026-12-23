@@ -1,6 +1,13 @@
 // Markdown to the pages the plugin shows. A page is built when it is shown, so a changed design reaches every version.
 import { invalid } from "@earendil-works/pi-roam/v1";
-import { applyEdits, type Built, buildExplainer, lessonPage as lesson, type Styles } from "../lib/explainer.mjs";
+import {
+	applyEdits,
+	type Built,
+	buildExplainer,
+	fitted,
+	lessonPage as lesson,
+	type Styles,
+} from "../lib/explainer.mjs";
 import type { Edits } from "./contract.ts";
 import { messages } from "./messages.ts";
 
@@ -26,14 +33,4 @@ function refusing<T>(message: "notBuilt" | "editRefused", make: () => T): T {
 		const why = error instanceof Error ? error.message : String(error);
 		throw invalid("args", `explainer: ${why}`, { message: messages.message(message) });
 	}
-}
-
-/** A page of fixed width scaled down to a narrower pane. */
-function fitted(html: string): string {
-	const script = `<script>(() => {
-const fit = () => { const root = document.documentElement; root.style.zoom = ""; const page = document.querySelector(".page, .scene"); if (page) root.style.zoom = Math.min(1, innerWidth / page.offsetWidth); };
-addEventListener("resize", fit); fit();
-})()</script>`;
-	const end = html.lastIndexOf("</html>");
-	return `${html.slice(0, end)}${script}${html.slice(end)}`;
 }

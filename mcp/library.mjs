@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, buildExplainer, formatOf, titleOf } from "../lib/explainer.mjs";
 import { RENDERED_FILE, renderedFiles, renderedPath, renderFiles, renders } from "../lib/files.mjs";
-import { buildWalkthrough } from "../lib/walkthrough.mjs";
+import { buildWalkthrough } from "../lib/walkthrough-page.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;

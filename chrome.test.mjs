@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { findChrome } from "./lib/chrome.mjs";
-import { buildOnepager, checkOnepager } from "./lib/onepager.mjs";
+import { buildOnepager } from "./lib/onepager.mjs";
+import { checkOnepager } from "./lib/onepager-check.mjs";
 
 /** A Chrome that notes each launch and aborts the first `crashes` of them, then does what a page's check needs. */
 function fakeChrome(folder, crashes, exit = "kill -ABRT $$") {
