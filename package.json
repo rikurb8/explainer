@@ -14,9 +14,9 @@
     "plugin:format": "biome check --write src test",
     "plugin:check": "tsc -p . && biome check --error-on-warnings src test && pi-roam plugin check .",
     "plugin:test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
-    "docs:dev": "npm --prefix docs run dev",
-    "docs:build": "npm --prefix docs run build",
-    "docs:test": "npm --prefix docs test"
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "web:test": "npm --prefix web test"
   },
   "peerDependencies": {
     "@earendil-works/pi-roam": "^1.10.0"

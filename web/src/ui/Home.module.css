@@ -1,0 +1,83 @@
+.hero {
+	padding-block: var(--semantic-dimension-space-gap-xxx-large) var(--semantic-dimension-space-gap-xx-large);
+}
+.hero h1 {
+	max-inline-size: 16ch;
+	text-wrap: balance;
+}
+.lede {
+	max-inline-size: 34em;
+	margin-block-start: var(--semantic-dimension-space-gap-large);
+	font: var(--semantic-typography-heading-app-5);
+	font-weight: normal;
+	color: var(--semantic-color-text-secondary);
+	text-wrap: pretty;
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-medium);
+	margin-block-start: var(--semantic-dimension-space-gap-x-large);
+}
+.section,
+.pair {
+	margin-block-start: var(--semantic-dimension-space-gap-xxx-large);
+}
+.pair {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--semantic-dimension-space-gap-xx-large);
+	align-items: start;
+}
+.text {
+	max-inline-size: 38em;
+	margin-block-start: var(--semantic-dimension-space-gap-medium);
+}
+.run {
+	padding: var(--semantic-dimension-space-padding-xx-large);
+	background: var(--semantic-color-background-surface);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-edge);
+}
+.steps {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin: var(--semantic-dimension-space-gap-medium) 0 0;
+	padding: var(--semantic-dimension-space-gap-medium) 0 0;
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-edge);
+	color: var(--semantic-color-text-code);
+	font: var(--semantic-typography-code-primary);
+	list-style: none;
+}
+.steps li {
+	display: grid;
+	grid-template-columns: 5rem minmax(0, 1fr);
+}
+.steps code {
+	color: var(--semantic-color-text-code-keyword);
+	font: inherit;
+}
+.shapes {
+	margin-block-start: var(--semantic-dimension-space-gap-xx-large);
+}
+.shapes > p {
+	margin-block: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-large);
+	color: var(--semantic-color-text-secondary);
+}
+.table {
+	overflow-x: auto;
+	margin-block-start: var(--semantic-dimension-space-gap-large);
+}
+@media (width < 64rem) {
+	.pair {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--semantic-dimension-space-gap-large);
+	}
+	.hero {
+		padding-block: var(--semantic-dimension-space-gap-xx-large) 0;
+	}
+}
+@media (width < 40rem) {
+	.hero h1 {
+		font: var(--semantic-typography-heading-marketing-2);
+	}
+}

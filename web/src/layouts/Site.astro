@@ -1,0 +1,43 @@
+---
+import "@earendil-works/elanor-fonts/niphra-serif.css";
+import "@earendil-works/elanor-fonts/niphra-mono.css";
+import "@earendil-works/design-tokens/elanor.css";
+import "@earendil-works/elanor-react/elanor.min.css";
+import "@earendil-works/elanor-markdown/markdown.css";
+import "../ui/site.css";
+import { Footer, Header } from "../ui/Frame.tsx";
+import { at } from "../site.ts";
+
+interface Props {
+	title?: string;
+	description: string;
+	section?: "gallery" | "playground" | "docs";
+	wide?: boolean;
+}
+const { title, description, section, wide = false } = Astro.props;
+const name = title === undefined ? "Explainer" : `${title} · Explainer`;
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{name}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={name} />
+		<meta property="og:description" content={description} />
+		<link rel="icon" href={at("/favicon.svg")} type="image/svg+xml" />
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<div class="frame">
+			<Header section={section} wide={wide} />
+			<main id="main"><slot /></main>
+			<Footer wide={wide} />
+		</div>
+		<script>
+			import { createCopyButton, createTableOfContents, enhance } from "@earendil-works/elanor-react";
+			enhance({ "copy-button": createCopyButton, "table-of-contents": createTableOfContents });
+		</script>
+	</body>
+</html>

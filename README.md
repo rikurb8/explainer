@@ -86,23 +86,20 @@ The plugin's tests run a real Pi server; only the model's words are scripted. `w
 the browser to the session's own agent and back; `restart.test.ts` stops the server in the middle of a render. They need
 Chrome, and the video's test macOS and ffmpeg.
 
-## Live documentation
+## The site
 
-The Astro + Starlight site in [`docs/`](docs/) has task-based guides and an editable Markdown/diagram playground
-using the actual renderer. Most pages are Markdown; interactive pages use MDX and Astro components.
-Node.js 22.23.4 or newer is required for the docs site.
+[`web/`](web/) is the site: a gallery of what Explainer makes, each beside its Markdown; a playground that runs the real
+builder in the browser; and the docs. It is an Astro app built with [Elanor](https://elanor.earendil.com) and needs
+Node.js 22.23.4 or newer. The built site is static files.
 
 ```sh
-npm --prefix docs ci --ignore-scripts
-npm run docs:dev                  # live editing and browser preview
-npm run docs:test                 # sample rendering and safety checks
-npm run docs:build                # static site in docs/dist, including search
-npm --prefix docs run preview     # preview the production build
+npm --prefix web ci --ignore-scripts
+npm run web:dev                   # builds the gallery's examples, then serves the site
+npm run web:test                  # the examples, the playground's sandbox, the docs' snippets and links
+npm run web:build                 # type-checks, and writes web/dist
 ```
 
-Edit `docs/src/content/docs/` for prose and `examples/playground.md` for the live example.
-The playground previews content fragments; terminal commands, speech, and video encoding stay local.
-No deployment is configured. The source guide is [`docs/src/content/docs/getting-started.md`](docs/src/content/docs/getting-started.md).
+[Working on this site](web/src/content/docs/editing-this-site.md) says where things are. No deployment is configured.
 
 ## Use
 
@@ -316,11 +313,11 @@ node loop.mjs storyboard.md -o runs/my-loop --passes 2 --pause
 
 Open `runs/my-loop/report.html` for per-pass reviews, video, and clickable frame evidence.
 The original storyboard is copied, never edited. Requires pi with model access and the video toolchain;
-each pass can incur speech and agent costs. See the [loop guide](docs/src/content/docs/review-loop.md).
+each pass can incur speech and agent costs. See the [loop guide](web/src/content/docs/review-loop.md).
 
 ## Layout
 
-- `docs/`: the Astro + Starlight documentation site and sandboxed live playground.
+- `web/`: the site: the gallery, the playground and the docs.
 - `build.mjs`: the book and walkthrough CLI.
 - `video.mjs`: the local narrated-video CLI; `examples/video/explainer.md` is the sample storyboard.
 - `review/`: the review workflow, code review guidance, and video critique lens.
@@ -328,7 +325,12 @@ each pass can incur speech and agent costs. See the [loop guide](docs/src/conten
   `rehearsal.test.mjs` covers it.
 - `lib/render.mjs`: Markdown, directives and the page runtime (shared by books and walkthrough cards).
 - `lib/diagrams.mjs`, `lib/highlight.mjs`: the flow and sequence DSLs, code highlighting.
-- `lib/walkthrough.mjs`: builds walkthrough pages (outline, check questions, bundled sources).
+- `lib/explainer.mjs`: which format a text is and the page it becomes, for every app over the renderer. It and what it
+  imports run in a browser too.
+- `lib/walkthrough.mjs`, `lib/walkthrough-page.mjs`: a walkthrough's outline and check questions; its page with the
+  bundled sources.
+- `lib/files.mjs`: renders one-pagers and videos to files in a sealed process, for the plugin and the MCP server.
+- `mcp/`: the MCP server and its library of explainers.
 - `book.css`: the design.
 - `walkthrough/`: the browser runtime of walkthroughs. `dist/runtime.js` is prebuilt and committed, so building a
   walkthrough needs no bundler. Rebuild it with `cd walkthrough && npm install --ignore-scripts && npm run check &&

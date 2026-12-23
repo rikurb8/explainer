@@ -1,0 +1,29 @@
+---
+import { readFileSync } from "node:fs";
+import { Container, Heading, Text } from "@earendil-works/elanor-react";
+import { EXAMPLES } from "../../gallery.mjs";
+import Site from "../layouts/Site.astro";
+import { shotOf } from "../shots.ts";
+import { at } from "../site.ts";
+import { Hero, Rest } from "../ui/Home.tsx";
+import css from "../ui/Home.module.css";
+import { type Shape, Shapes } from "../ui/Shapes.tsx";
+
+const SAME = ["coming-back", "durable-brief", "durable-poster", "durable-cheatsheet", "coming-back-tutor"];
+const shapes: Shape[] = await Promise.all(
+	SAME.map(async (id) => {
+		const { kind } = EXAMPLES.find((example) => example.id === id)!;
+		const source = readFileSync(`public/examples/${id}/source.md`, "utf8").split("\n").slice(0, 32).join("\n");
+		return { id, kind, href: at(`/gallery/${id}/`), source, shot: await shotOf(id) };
+	}),
+);
+---
+<Site description="Books, one-page briefs, tutors and narrated videos that your agent writes in Markdown. Explainer does the design and checks the result.">
+	<Hero />
+	<Container className={css.shapes}>
+		<Heading level={2} size={4}>One subject, five shapes</Heading>
+		<Text>How an agent comes back after a crash, written five times from the same README.</Text>
+		<Shapes client:load shapes={shapes} />
+	</Container>
+	<Rest />
+</Site>

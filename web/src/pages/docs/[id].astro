@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import Site from "../../layouts/Site.astro";
+import { DOCS, REPOSITORY } from "../../site.ts";
+import { Docs } from "../../ui/Docs.tsx";
+
+export async function getStaticPaths() {
+	const docs = await getCollection("docs");
+	const listed: string[] = DOCS.flatMap(({ pages }) => [...pages]);
+	const unlisted = docs.filter(({ id }) => !listed.includes(id));
+	if (unlisted.length > 0) throw new Error(`docs not in src/site.ts: ${unlisted.map(({ id }) => id).join(", ")}`);
+	const titles = Object.fromEntries(docs.map(({ id, data }) => [id, data.title]));
+	return docs.map((doc) => ({ params: { id: doc.id }, props: { doc, titles } }));
+}
+const { doc, titles } = Astro.props;
+---
+<Site title={doc.data.title} section="docs" description={doc.data.description}>
+	<Docs
+		id={doc.id}
+		title={doc.data.title}
+		description={doc.data.description}
+		markdown={doc.body ?? ""}
+		titles={titles}
+		edit={`${REPOSITORY}/edit/main/web/src/content/docs/${doc.id}.md`}
+	/>
+</Site>

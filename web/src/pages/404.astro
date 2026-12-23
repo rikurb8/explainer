@@ -1,0 +1,11 @@
+---
+import { Container, Heading, Link, Text } from "@earendil-works/elanor-react";
+import Site from "../layouts/Site.astro";
+import { at } from "../site.ts";
+---
+<Site title="Not found" description="There is no page here.">
+	<Container style={{ paddingBlock: "var(--semantic-dimension-space-gap-xxx-large)" }}>
+		<Heading level={1} variant="marketing" size={3}>There is no page here</Heading>
+		<Text><Link href={at("/gallery/")}>Go to the gallery</Link></Text>
+	</Container>
+</Site>

@@ -4,6 +4,9 @@
 
 - An MCP server (`mcp/server.mjs`) for Claude Code and other clients: explainers in a library of plain files, every
   version kept, and the skill served with the tools.
+- A site (`web/`) in place of the documentation: a gallery with each example beside its Markdown, a playground for whole
+  books, one-pagers, walkthroughs and storyboards, and the docs.
+- A label between two boxes of a diagram no longer covers their borders.
 - The skill is a short process with one reference per format; the command line has its own.
 - Chrome is found on Linux and Windows without `CHROME_PATH`.
 - `build.mjs` refuses a `kind` it doesn't know, and a video's storyboard, instead of making a book of it.
