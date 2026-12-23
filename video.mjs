@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { relaunched } from "./lib/chrome.mjs";
+import { findChrome, relaunched } from "./lib/chrome.mjs";
 import { encode } from "./lib/render.mjs";
 import { sealed, SEAL } from "./lib/seal.mjs";
 import { paceReport, parseVideo, resolveTts, speechRate, storyboardPage } from "./lib/storyboard.mjs";
@@ -204,7 +204,7 @@ export function renderVideo(input, output) {
 	const tts = resolveTts(video.tts);
 	if (tts.provider !== video.tts.provider) console.warn("No MISTRAL_API_KEY: speaking with the local say voice Samantha.");
 	// Author-supplied Markdown supports raw HTML, like books: render trusted sources only.
-	const chrome = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+	const chrome = findChrome();
 	if (existsSync(output)) throw new Error(`Output directory already exists: ${output}`);
 	const archive = createVideoRun(output, { source, input, title: video.title });
 	const run = archive.command;
