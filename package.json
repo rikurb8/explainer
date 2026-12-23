@@ -3,11 +3,14 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "explainer-mcp": "mcp/server.mjs"
+  },
   "exports": {
     "./contract": "./src/contract.ts"
   },
   "scripts": {
-    "test": "node --test *.test.mjs",
+    "test": "node --test *.test.mjs \"mcp/*.test.mjs\"",
     "plugin:format": "biome check --write src test",
     "plugin:check": "tsc -p . && biome check --error-on-warnings src test && pi-roam plugin check .",
     "plugin:test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",

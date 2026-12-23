@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- An MCP server (`mcp/server.mjs`) for Claude Code and other clients: explainers in a library of plain files, every
+  version kept, and the skill served with the tools.
+- The skill is a short process with one reference per format; the command line has its own.
+- Chrome is found on Linux and Windows without `CHROME_PATH`.
+- `build.mjs` refuses a `kind` it doesn't know, and a video's storyboard, instead of making a book of it.
+
 ## [0.2.0]
 
 - New explainers start from what they should explain: the agent writes them, in a session started for it where there is

@@ -1,6 +1,6 @@
 # Explainer
 
-A [pi](https://github.com/earendil-works/pi) skill and a Pi Roam plugin that turn Markdown into books, interactive walkthroughs, and narrated videos:
+A [pi](https://github.com/earendil-works/pi) skill, an MCP server and a Pi Roam plugin that turn Markdown into books, interactive walkthroughs, and narrated videos:
 
 - **Books**: long-form explainers (design docs, API guides, investigations) with a fixed book layout, typography,
   animated sequence and flow diagrams, steppers and notes.
@@ -25,6 +25,33 @@ The skill needs no `npm install`: `marked` is vendored in `lib/vendor/`.
 pi picks the skill up from `~/.pi/agent/skills`. Ask it for an explainer, guide or walkthrough, or follow
 [`SKILL.md`](SKILL.md) yourself.
 
+## MCP server
+
+For Claude Code, Claude Desktop, VS Code and other MCP clients. It runs on your machine, over stdio, and needs Node 22
+or newer and no `npm install`:
+
+```sh
+claude mcp add explainer -s user -- node ~/.pi/agent/skills/explainer/mcp/server.mjs
+```
+
+```json
+{ "mcpServers": { "explainer": { "command": "node", "args": ["/path/to/explainer/mcp/server.mjs"] } } }
+```
+
+- Its tools are `list`, `read`, `write`, `edit`, `render` and `look`. It also serves this repository's skill, which
+  clients with [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) load by themselves; for the
+  others there is a `guide` tool.
+- Explainers live as plain files in a library, `~/Explainers` or `--library DIR`: a folder each, with `explainer.md`,
+  the page as `index.html`, every version, and the rendered files. Edit `explainer.md` by hand if you like: it becomes
+  the next version.
+- One-pagers and videos render as they do for the plugin: one at a time, without the Markdown's scripts, the network or
+  this machine's files. Rendering needs Chrome, and ffmpeg for videos. A render ends with the chat that started it.
+- A walkthrough becomes the page with its own tutor. It bundles files only from the project the client runs the server
+  in, or `--sources DIR`.
+- Narration goes to Mistral when the server's environment has `MISTRAL_API_KEY`.
+
+`mcp/vendor/sdk.mjs` is the MCP SDK and zod in one file; `mcp/build-sdk.mjs` makes it from `mcp/package.json`.
+
 ## Pi Roam plugin
 
 The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on the Plugins page (**Add plugin**), or run
@@ -34,7 +61,7 @@ The same repository is the Pi Roam plugin `goodrnd.explainer`. Add its folder on
 - **+ New** → Explainer asks what it should explain, as which format, for whom and from which sources, and the agent
   writes it: the session's own, or, in a project, that of a session started for it. Below a page, a box asks for changes
   and **Turn into…** makes another format from it. Ready Markdown can be pasted instead.
-- Agents write it with `goodrnd__explainer__page__*` tools; `guide` reads them this repository's `SKILL.md` and examples.
+- Agents write it with `goodrnd__explainer__page__*` tools; `guide` reads them this repository's skill and examples.
 - `kind: video` in the front matter makes a storyboard (the command line needs no `kind` for one).
 - One-pagers render to PNG and PDF, videos to MP4 and captions, on the server and one at a time. This needs Chrome, and
   ffmpeg for videos. The files are kept in the Pi's data folder until the next render or the explainer's removal.
@@ -52,7 +79,7 @@ To develop it (Node 26.15.1 or newer), `src/` is the plugin and `test/` its test
 npm install --ignore-scripts
 npm run plugin:format && npm run plugin:check
 CHROMIUM_BIN=<a Chromium> npm run plugin:test     # without it the browser tests are skipped
-npm test                                          # the command line's tests
+npm test                                          # the command line's and the MCP server's tests
 ```
 
 The plugin's tests run a real Pi server; only the model's words are scripted. `walkthrough.test.ts` goes from a press in

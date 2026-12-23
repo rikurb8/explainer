@@ -2,7 +2,8 @@
 title: Get started
 description: Install Explainer and build your first HTML book.
 ---
-Explainer is a pi skill and a set of Node.js command-line tools. You can use the
+Explainer is a pi skill, an [MCP server](../mcp/) for other agents, and a set of
+Node.js command-line tools. You can use the
 builders without asking an agent to write the source.
 
 ## Install the skill

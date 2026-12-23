@@ -9,7 +9,7 @@ export default defineConfig({
     editLink: { baseUrl: "https://github.com/rikurb8/explainer/edit/main/docs/" },
     customCss: ["./src/styles/custom.css"],
     sidebar: [
-      { label: "Start here", items: ["index", "getting-started", "playground"] },
+      { label: "Start here", items: ["index", "getting-started", "mcp", "playground"] },
       { label: "Make something", items: ["books", "onepagers", "walkthroughs", "videos", "review-loop"] },
       { label: "Maintain", items: ["editing-docs"] },
     ],
